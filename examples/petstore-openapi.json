@@ -1,0 +1,46 @@
+{
+  "openapi": "3.0.0",
+  "components": {
+    "schemas": {
+      "Owner": {
+        "type": "object",
+        "description": "Pet owner",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "Pet": {
+        "type": "object",
+        "description": "A pet",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean",
+            "default": true
+          },
+          "owner": {
+            "$ref": "#/components/schemas/Owner"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

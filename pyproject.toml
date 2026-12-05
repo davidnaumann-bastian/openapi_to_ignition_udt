@@ -1,0 +1,21 @@
+[tool.poetry]
+name = "openapi-to-ignition-udt"
+version = "0.1.0"
+description = "Convert OpenAPI component schemas into an Ignition UDT JSON import file"
+authors = ["David <david@example.com>"]
+readme = "README.md"
+packages = [{ include = "openapi_to_ignition_udt", from = "src" }]
+
+[tool.poetry.dependencies]
+python = ">=3.10,<4.0"
+
+[tool.poetry.scripts]
+openapi-to-ignition = "openapi_to_ignition_udt.cli:main"
+openapi-to-ignition-gui = "openapi_to_ignition_udt.gui:main"
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=8.0,<9.0"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
