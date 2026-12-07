@@ -102,6 +102,10 @@ poetry run python -m openapi_to_ignition_udt.cli openapi.json \
 ```
 
 The generated Jython client keeps HTTP response behavior and additionally populates imported UDT instances for successful JSON responses. Primitive fields write to matching UDT members, nested objects follow nested member paths, lists are JSON-encoded unless an item UDT is known, and every operation accepts an optional `tag_path` override.
+If an HTTP request fails, returns a non-success status, or cannot be decoded,
+the client's existing UDT member tags retain their last values and are marked
+`Bad_NotConnected`. A later successful response writes good-quality values and
+restores normal tag quality.
 Response properties not declared by the operation's UDT schema are ignored during
 population, so additional API payload fields do not produce missing-tag writes.
 
@@ -118,12 +122,15 @@ ignition/script-python/<namespace>/tests/run_tests/code.py
 ignition/script-python/<namespace>/tests/run_tests/resource.json
 ```
 
-The generated test module contains two smoke tests. `test_api_smoke` calls every
+The generated test module contains three smoke tests. `test_api_smoke` calls every
 generated HTTP operation against `--api-base-url` and validates documented
 success status codes. `test_tag_population_smoke` re-runs UDT-backed operations
-and verifies that a generated member tag has good Ignition quality. Request
+and verifies that a generated member tag has good Ignition quality.
+`test_tag_degradation_smoke` populates a member, calls the same operation against
+an intentionally unreachable localhost endpoint, and verifies that the member
+is marked with bad Ignition quality. Request
 path/body values come from OpenAPI examples, defaults, enums, and schema types.
-Invoke `<namespace>.tests.run_tests.main()` to run both live smoke tests. The
+Invoke `<namespace>.tests.run_tests.main()` to run all live smoke tests. The
 included `ignition_udts.json` must be imported at the tag provider root first.
 
 Jython UDT `typeId` values use the same definition folder and prefix as the UDT

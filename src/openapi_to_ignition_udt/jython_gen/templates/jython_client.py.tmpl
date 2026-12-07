@@ -12,6 +12,7 @@ class ${class_name}:
 		self.tag_root = tag_root.strip("/ ")
 		self.client = system.net.httpClient(timeout=10000)
 		self.headers = {"Content-Type": "application/json", "Accept": "application/json"}
+		self._response_item_counts = {}
 
 	def _url(self, path):
 		return self.url.rstrip("/") + "/" + path.lstrip("/")
@@ -56,6 +57,48 @@ class ${class_name}:
 		except Exception:
 			return False
 
+	def _leaf_paths(self, base_path, tag_members):
+		paths = []
+		for name in tag_members:
+			child_path = base_path + "/" + str(name)
+			child_members = tag_members[name]
+			if isinstance(child_members, dict):
+				paths.extend(self._leaf_paths(child_path, child_members))
+			else:
+				paths.append(child_path)
+		return paths
+
+	def _degrade_tags(self, udt_type, tag_name, tag_path=None, item_udt_type=None, tag_members=None):
+		if tag_members is None:
+			return
+		instance_path = tag_path or self._default_tag_path(tag_name)
+		paths = []
+		if udt_type:
+			self._ensure_instance(instance_path, udt_type)
+			paths = self._leaf_paths(instance_path, tag_members)
+		elif item_udt_type:
+			item_count = self._response_item_counts.get(instance_path, 0)
+			for index in range(item_count):
+				paths.extend(
+					self._leaf_paths(instance_path + "/" + str(index), tag_members)
+				)
+		if not paths:
+			return
+		from com.inductiveautomation.ignition.common.model.values import BasicQualifiedValue, QualityCode
+		current_values = system.tag.readBlocking(paths)
+		bad_values = [
+			BasicQualifiedValue(value.value, QualityCode.Bad_NotConnected)
+			for value in current_values
+		]
+		system.tag.writeBlocking(paths, bad_values)
+
+	def _write_tag(self, path, value):
+		from com.inductiveautomation.ignition.common.model.values import BasicQualifiedValue, QualityCode
+		system.tag.writeBlocking(
+			[path],
+			[BasicQualifiedValue(value, QualityCode.Good)]
+		)
+
 	def _populate_object(self, base_path, value, tag_members=None):
 		if isinstance(value, dict):
 			for key in value:
@@ -71,11 +114,11 @@ class ${class_name}:
 				if isinstance(child_value, dict) and isinstance(child_members, dict):
 					self._populate_object(child_path, child_value, child_members)
 				elif isinstance(child_value, dict):
-					system.tag.write(child_path, system.util.jsonEncode(child_value))
+					self._write_tag(child_path, system.util.jsonEncode(child_value))
 				elif isinstance(child_value, list):
-					system.tag.write(child_path, system.util.jsonEncode(child_value))
+					self._write_tag(child_path, system.util.jsonEncode(child_value))
 				else:
-					system.tag.write(child_path, child_value)
+					self._write_tag(child_path, child_value)
 
 	def _populate_response(self, response, udt_type, tag_name, tag_path=None, item_udt_type=None, tag_members=None):
 		if not self._is_success(response):
@@ -96,6 +139,7 @@ class ${class_name}:
 					item_path = instance_path + "/" + str(index)
 					self._ensure_instance(item_path, item_udt_type)
 					self._populate_object(item_path, payload[index], tag_members)
+				self._response_item_counts[instance_path] = len(payload)
 			else:
 				tag = {
 					"name": self._member_name(instance_path),
@@ -105,7 +149,7 @@ class ${class_name}:
 					"value": ""
 				}
 				system.tag.configure(self._parent_path(instance_path), [tag], "m")
-				system.tag.write(instance_path, system.util.jsonEncode(payload))
+				self._write_tag(instance_path, system.util.jsonEncode(payload))
 			return True
 		if isinstance(payload, dict):
 			if udt_type:
@@ -120,7 +164,7 @@ class ${class_name}:
 			"value": ""
 		}
 		system.tag.configure(self._parent_path(instance_path), [tag], "m")
-		system.tag.write(instance_path, system.util.jsonEncode(payload))
+		self._write_tag(instance_path, system.util.jsonEncode(payload))
 		return True
 
 	def _request(self, method, path, body=None, udt_type=None, tag_name=None, tag_path=None, item_udt_type=None, tag_members=None, query=None):
@@ -128,18 +172,28 @@ class ${class_name}:
 		if query:
 			full_path = full_path + "?" + urllib.urlencode(query)
 		method = method.upper()
-		if method == "GET":
-			response = self.client.get(full_path, headers=self.headers)
-		elif method == "POST":
-			response = self.client.post(full_path, data=system.util.jsonEncode(body), headers=self.headers)
-		elif method == "PUT":
-			response = self.client.put(full_path, data=system.util.jsonEncode(body), headers=self.headers)
-		elif method == "DELETE":
-			response = self.client.delete(full_path, headers=self.headers)
-		else:
-			response = self.client.request(method, full_path, data=system.util.jsonEncode(body), headers=self.headers)
+		try:
+			if method == "GET":
+				response = self.client.get(full_path, headers=self.headers)
+			elif method == "POST":
+				response = self.client.post(full_path, data=system.util.jsonEncode(body), headers=self.headers)
+			elif method == "PUT":
+				response = self.client.put(full_path, data=system.util.jsonEncode(body), headers=self.headers)
+			elif method == "DELETE":
+				response = self.client.delete(full_path, headers=self.headers)
+			else:
+				response = self.client.request(method, full_path, data=system.util.jsonEncode(body), headers=self.headers)
+		except:
+			self._degrade_tags(
+				udt_type,
+				tag_name,
+				tag_path,
+				item_udt_type,
+				tag_members
+			)
+			raise
 		if udt_type or item_udt_type:
-			self._populate_response(
+			populated = self._populate_response(
 				response,
 				udt_type,
 				tag_name,
@@ -147,6 +201,14 @@ class ${class_name}:
 				item_udt_type,
 				tag_members
 			)
+			if not populated:
+				self._degrade_tags(
+					udt_type,
+					tag_name,
+					tag_path,
+					item_udt_type,
+					tag_members
+				)
 		return response
 
 ${operations}	pass

@@ -1,0 +1,30 @@
+		self.assert_status(${operation}, ${healthy_call}, ${expected_status})
+		failed_client = ${class_name}(
+			base_url='http://127.0.0.1:1',
+			tag_provider=${tag_provider},
+			tag_root=${tag_root}
+		)
+		request_failed = False
+		request_error = None
+		try:
+			${failed_call}
+		except:
+			request_failed = True
+			request_error = sys.exc_info()[1]
+		self.assertTrue(
+			request_failed,
+			'Unreachable endpoint unexpectedly succeeded: ' + ${operation}
+		)
+		tag_value = system.tag.readBlocking([${tag_path}])[0]
+		self.assertFalse(
+			tag_value.quality.isGood(),
+			'Tag was not degraded after {0}: {1}; {2}'.format(
+				${operation}, request_error, ${tag_path}
+			)
+		)
+		self.assert_status(${operation}, ${healthy_call}, ${expected_status})
+		tag_value = system.tag.readBlocking([${tag_path}])[0]
+		self.assertTrue(
+			tag_value.quality.isGood(),
+			'Tag did not recover: ' + ${tag_path}
+		)

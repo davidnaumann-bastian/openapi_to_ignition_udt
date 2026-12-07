@@ -1,4 +1,5 @@
 import unittest
+import sys
 import system.tag
 
 from ${module_path} import ${class_name}
@@ -31,3 +32,7 @@ ${api_calls}
 	def test_tag_population_smoke(self):
 		client = self.client
 ${tag_calls}
+
+	def test_tag_degradation_smoke(self):
+		client = self.client
+${degradation_calls}

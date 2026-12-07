@@ -486,6 +486,7 @@ def generate_jython_test(
 
     api_calls: list[str] = []
     tag_calls: list[str] = []
+    degradation_calls: list[str] = []
     path_items = document.get("paths")
     if not isinstance(path_items, Mapping):
         path_items = {}
@@ -556,13 +557,44 @@ def generate_jython_test(
                         "\t\t)",
                     ]
                 )
+                if not degradation_calls:
+                    failed_call = (
+                        "failed_client."
+                        + spec["method_name"]
+                        + "("
+                        + ", ".join(args)
+                        + ")"
+                    )
+                    degradation_calls.append(
+                        _load_test_template(
+                            "jython_tag_degradation_test.py.tmpl"
+                        )
+                        .substitute(
+                            operation=repr(spec["method_name"]),
+                            healthy_call=call,
+                            failed_call=failed_call,
+                            expected_status=repr(
+                                _expected_status(spec["operation"])
+                            ),
+                            class_name=class_name,
+                            tag_provider=repr(tag_provider),
+                            tag_root=repr(tag_root),
+                            tag_path=tag_path,
+                        )
+                        .rstrip()
+                    )
     if not tag_calls:
         tag_calls.append("\t\tself.skipTest('No UDT-backed response operations')")
+    if not degradation_calls:
+        degradation_calls.append(
+            "\t\tself.skipTest('No UDT-backed response operations')"
+        )
     return _load_test_template("jython_test.py.tmpl").substitute(
         module_path=module_path,
         class_name=class_name,
         api_calls="".join(call + "\n" for call in api_calls),
         tag_calls="".join(call + "\n" for call in tag_calls),
+        degradation_calls="".join(call + "\n" for call in degradation_calls),
         base_url=repr(base_url),
         tag_provider=repr(tag_provider),
         tag_root=repr(tag_root),

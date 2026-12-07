@@ -217,6 +217,110 @@ def test_generate_jython_populates_udt_instances():
     assert "def get_pet(self, petId, tag_path=None):" in source
     assert "udt_type='OpenApi/Pet'" in source
     assert "_ensure_instance(instance_path, udt_type)" in source
+    assert "QualityCode.Bad_NotConnected" in source
+
+
+def test_generate_jython_degrades_tags_when_request_fails(monkeypatch):
+    document = {
+        "components": {
+            "schemas": {
+                "Pet": {
+                    "type": "object",
+                    "properties": {
+                        "id": {"type": "integer"},
+                        "name": {"type": "string"},
+                    },
+                }
+            }
+        },
+        "paths": {
+            "/pets": {
+                "get": {
+                    "operationId": "GetPets",
+                    "responses": {
+                        "200": {
+                            "content": {
+                                "application/json": {
+                                    "schema": {
+                                        "$ref": "#/components/schemas/Pet"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                }
+            }
+        },
+    }
+
+    system_module = types.ModuleType("system")
+    net_module = types.ModuleType("system.net")
+    tag_module = types.ModuleType("system.tag")
+    util_module = types.ModuleType("system.util")
+    transport = Mock()
+    transport.get.side_effect = OSError("endpoint unavailable")
+    net_module.httpClient = Mock(return_value=transport)
+    tag_module.configure = Mock()
+    tag_module.readBlocking = Mock(
+        side_effect=lambda paths: [Mock(value=path + "-value") for path in paths]
+    )
+    tag_module.writeBlocking = Mock()
+    util_module.jsonEncode = json.dumps
+    system_module.net = net_module
+    system_module.tag = tag_module
+    system_module.util = util_module
+    monkeypatch.setitem(sys.modules, "system", system_module)
+    monkeypatch.setitem(sys.modules, "system.net", net_module)
+    monkeypatch.setitem(sys.modules, "system.tag", tag_module)
+    monkeypatch.setitem(sys.modules, "system.util", util_module)
+
+    class BasicQualifiedValue:
+        def __init__(self, value, quality):
+            self.value = value
+            self.quality = quality
+
+    quality_code = types.SimpleNamespace(Bad_NotConnected=object())
+    value_modules = types.ModuleType(
+        "com.inductiveautomation.ignition.common.model.values"
+    )
+    value_modules.BasicQualifiedValue = BasicQualifiedValue
+    value_modules.QualityCode = quality_code
+    for package_name in (
+        "com",
+        "com.inductiveautomation",
+        "com.inductiveautomation.ignition",
+        "com.inductiveautomation.ignition.common",
+        "com.inductiveautomation.ignition.common.model",
+    ):
+        monkeypatch.setitem(sys.modules, package_name, types.ModuleType(package_name))
+    monkeypatch.setitem(
+        sys.modules,
+        "com.inductiveautomation.ignition.common.model.values",
+        value_modules,
+    )
+
+    source = generate_jython(document)
+    module = types.ModuleType("generated_client")
+    exec(compile(source, "generated_client.py", "exec"), module.__dict__)
+    client = module.OpenApiClient()
+
+    with pytest.raises(OSError, match="endpoint unavailable"):
+        client.get_pets()
+
+    expected_paths = [
+        "[default]OpenApi/get_pets/id",
+        "[default]OpenApi/get_pets/name",
+    ]
+    tag_module.configure.assert_called()
+    tag_module.readBlocking.assert_called_once_with(expected_paths)
+    written_paths, written_values = tag_module.writeBlocking.call_args.args
+    assert written_paths == expected_paths
+    assert [value.value for value in written_values] == [
+        path + "-value" for path in expected_paths
+    ]
+    assert all(
+        value.quality is quality_code.Bad_NotConnected for value in written_values
+    )
 
 
 def test_generate_jython_uses_packaged_templates(tmp_path, monkeypatch):
@@ -328,6 +432,8 @@ def test_generated_project_runs_every_http_operation(tmp_path, monkeypatch):
         assert "base_url='http://api.example.test'" in test_source
         assert "def test_api_smoke(self):" in test_source
         assert "def test_tag_population_smoke(self):" in test_source
+        assert "def test_tag_degradation_smoke(self):" in test_source
+        assert "base_url='http://127.0.0.1:1'" in test_source
 
     system_module = types.ModuleType("system")
     net_module = types.ModuleType("system.net")
@@ -336,19 +442,61 @@ def test_generated_project_runs_every_http_operation(tmp_path, monkeypatch):
     response = Mock()
     response.text = '{"name": "live", "type": "undeclared"}'
     response.getStatusCode.return_value = 200
+
+    class IgnitionIOException(BaseException):
+        pass
+
     transport = Mock()
-    transport.get.return_value = response
+    transport.get.side_effect = (
+        lambda url, **kwargs: (
+            (_ for _ in ()).throw(IgnitionIOException("endpoint unavailable"))
+            if "127.0.0.1:1" in url
+            else response
+        )
+    )
     transport.post.return_value = response
     transport.put.return_value = response
     transport.delete.return_value = response
     transport.request.return_value = response
     net_module.httpClient = Mock(return_value=transport)
     tag_module.configure = Mock()
-    tag_module.write = Mock()
-    tag_quality = Mock()
-    tag_quality.isGood.return_value = True
-    tag_value = Mock(quality=tag_quality)
-    tag_module.readBlocking = Mock(return_value=[tag_value])
+    tag_values = {}
+    tag_qualities = {}
+    good_quality = Mock()
+    good_quality.isGood.return_value = True
+    bad_quality = Mock()
+    bad_quality.isGood.return_value = False
+
+    def write_tag(path, value):
+        tag_values[path] = value
+        tag_qualities[path] = good_quality
+
+    def read_tags(paths):
+        return [
+            Mock(
+                value=tag_values.get(path),
+                quality=tag_qualities.get(path, good_quality),
+            )
+            for path in paths
+        ]
+
+    class BasicQualifiedValue:
+        def __init__(self, value, quality):
+            self.value = value
+            self.quality = quality
+
+    def write_tags(paths, values):
+        for path, value in zip(paths, values):
+            tag_values[path] = value.value
+            tag_qualities[path] = value.quality
+
+    quality_code = types.SimpleNamespace(
+        Bad_NotConnected=bad_quality,
+        Good=good_quality,
+    )
+    tag_module.write = Mock(side_effect=write_tag)
+    tag_module.readBlocking = Mock(side_effect=read_tags)
+    tag_module.writeBlocking = Mock(side_effect=write_tags)
     util_module.jsonDecode = json.loads
     util_module.jsonEncode = json.dumps
     system_module.net = net_module
@@ -358,6 +506,24 @@ def test_generated_project_runs_every_http_operation(tmp_path, monkeypatch):
     monkeypatch.setitem(sys.modules, "system.net", net_module)
     monkeypatch.setitem(sys.modules, "system.tag", tag_module)
     monkeypatch.setitem(sys.modules, "system.util", util_module)
+    value_modules = types.ModuleType(
+        "com.inductiveautomation.ignition.common.model.values"
+    )
+    value_modules.BasicQualifiedValue = BasicQualifiedValue
+    value_modules.QualityCode = quality_code
+    for package_name in (
+        "com",
+        "com.inductiveautomation",
+        "com.inductiveautomation.ignition",
+        "com.inductiveautomation.ignition.common",
+        "com.inductiveautomation.ignition.common.model",
+    ):
+        monkeypatch.setitem(sys.modules, package_name, types.ModuleType(package_name))
+    monkeypatch.setitem(
+        sys.modules,
+        "com.inductiveautomation.ignition.common.model.values",
+        value_modules,
+    )
 
     movu_package = types.ModuleType("movu")
     movu_package.__path__ = []
@@ -376,7 +542,7 @@ def test_generated_project_runs_every_http_operation(tmp_path, monkeypatch):
 
     result = runner_module.main()
     assert result.wasSuccessful()
-    assert result.testsRun == 2
+    assert result.testsRun == 3
     assert not result.skipped
     assert (
         transport.get.call_count
@@ -384,11 +550,13 @@ def test_generated_project_runs_every_http_operation(tmp_path, monkeypatch):
         + transport.put.call_count
         + transport.delete.call_count
         + transport.request.call_count
-    ) == 4
+    ) == 7
     tag_module.readBlocking.assert_called()
+    assert tag_module.writeBlocking.called
     assert all(
-        not str(call.args[0]).endswith("/type")
-        for call in tag_module.write.call_args_list
+        not path.endswith("/type")
+        for call in tag_module.writeBlocking.call_args_list
+        for path in call.args[0]
     )
 
 
