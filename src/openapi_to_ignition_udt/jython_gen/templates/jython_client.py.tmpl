@@ -84,19 +84,19 @@ class ${class_name}:
 				)
 		if not paths:
 			return
-		from com.inductiveautomation.ignition.common.model.values import BasicQualifiedValue, QualityCode
+		from com.inductiveautomation.ignition.common.model.values import QualityCode
 		current_values = system.tag.readBlocking(paths)
 		bad_values = [
-			BasicQualifiedValue(value.value, QualityCode.Bad_NotConnected)
+			value.derive(QualityCode.Bad)
 			for value in current_values
 		]
 		system.tag.writeBlocking(paths, bad_values)
 
 	def _write_tag(self, path, value):
-		from com.inductiveautomation.ignition.common.model.values import BasicQualifiedValue, QualityCode
+		from com.inductiveautomation.ignition.common.model.values import BasicQualifiedValue
 		system.tag.writeBlocking(
 			[path],
-			[BasicQualifiedValue(value, QualityCode.Good)]
+			[BasicQualifiedValue(value)]
 		)
 
 	def _populate_object(self, base_path, value, tag_members=None):
@@ -146,7 +146,8 @@ class ${class_name}:
 					"tagType": "AtomicTag",
 					"valueSource": "memory",
 					"dataType": "String",
-					"value": ""
+					"value": "",
+					"readOnly": False
 				}
 				system.tag.configure(self._parent_path(instance_path), [tag], "m")
 				self._write_tag(instance_path, system.util.jsonEncode(payload))
@@ -161,7 +162,8 @@ class ${class_name}:
 			"tagType": "AtomicTag",
 			"valueSource": "memory",
 			"dataType": "String",
-			"value": ""
+			"value": "",
+			"readOnly": False
 		}
 		system.tag.configure(self._parent_path(instance_path), [tag], "m")
 		self._write_tag(instance_path, system.util.jsonEncode(payload))

@@ -58,7 +58,8 @@ convert_openapi_file("openapi.json", "ignition_udts.json")
 Generated JSON is ready to import at the tag provider root. It creates only UDT
 definitions under `_types_/OpenApi`. Runtime UDT instances are not created for
 every schema; the generated Jython client creates instances as needed when it
-populates API responses.
+populates API responses. Generated memory members explicitly set
+`readOnly: false` because the client must update both values and quality.
 
 Use `folder="Equipment"` in the Python API or `--udt-folder Equipment` on the CLI
 to choose another folder name for the generated definitions.

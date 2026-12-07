@@ -75,6 +75,7 @@ def test_convert_openapi_maps_types(openapi_document):
     assert tags["owner"]["tagType"] == "UdtInstance"
     assert tags["owner"]["typeId"] == "OpenApi/Owner"
     assert tags["aliases"]["dataType"] == "String"
+    assert all(tag.get("readOnly") is False for tag in tags.values() if tag["tagType"] == "AtomicTag")
     assert len(result["tags"]) == 1
 
 
@@ -217,7 +218,9 @@ def test_generate_jython_populates_udt_instances():
     assert "def get_pet(self, petId, tag_path=None):" in source
     assert "udt_type='OpenApi/Pet'" in source
     assert "_ensure_instance(instance_path, udt_type)" in source
-    assert "QualityCode.Bad_NotConnected" in source
+    assert "value.derive(QualityCode.Bad)" in source
+    assert '"readOnly": False' in source
+    assert "BasicQualifiedValue(value)" in source
 
 
 def test_generate_jython_degrades_tags_when_request_fails(monkeypatch):
@@ -274,17 +277,29 @@ def test_generate_jython_degrades_tags_when_request_fails(monkeypatch):
     monkeypatch.setitem(sys.modules, "system.tag", tag_module)
     monkeypatch.setitem(sys.modules, "system.util", util_module)
 
+    bad_quality = object()
+    good_quality = object()
+
     class BasicQualifiedValue:
-        def __init__(self, value, quality):
+        def __init__(self, value, quality=good_quality):
             self.value = value
             self.quality = quality
 
-    quality_code = types.SimpleNamespace(Bad_NotConnected=object())
+        def derive(self, quality):
+            return BasicQualifiedValue(self.value, quality)
+
+    class QualityCode:
+        Bad = bad_quality
+
+    tag_module.readBlocking.side_effect = lambda paths: [
+        BasicQualifiedValue(path + "-value") for path in paths
+    ]
+
     value_modules = types.ModuleType(
         "com.inductiveautomation.ignition.common.model.values"
     )
     value_modules.BasicQualifiedValue = BasicQualifiedValue
-    value_modules.QualityCode = quality_code
+    value_modules.QualityCode = QualityCode
     for package_name in (
         "com",
         "com.inductiveautomation",
@@ -319,7 +334,7 @@ def test_generate_jython_degrades_tags_when_request_fails(monkeypatch):
         path + "-value" for path in expected_paths
     ]
     assert all(
-        value.quality is quality_code.Bad_NotConnected for value in written_values
+        value.quality is bad_quality for value in written_values
     )
 
 
@@ -473,27 +488,29 @@ def test_generated_project_runs_every_http_operation(tmp_path, monkeypatch):
 
     def read_tags(paths):
         return [
-            Mock(
-                value=tag_values.get(path),
-                quality=tag_qualities.get(path, good_quality),
+            BasicQualifiedValue(
+                tag_values.get(path),
+                tag_qualities.get(path, good_quality),
             )
             for path in paths
         ]
 
     class BasicQualifiedValue:
-        def __init__(self, value, quality):
+        def __init__(self, value, quality=good_quality):
             self.value = value
             self.quality = quality
+
+        def derive(self, quality):
+            return BasicQualifiedValue(self.value, quality)
+
+    class QualityCode:
+        Bad = bad_quality
 
     def write_tags(paths, values):
         for path, value in zip(paths, values):
             tag_values[path] = value.value
             tag_qualities[path] = value.quality
 
-    quality_code = types.SimpleNamespace(
-        Bad_NotConnected=bad_quality,
-        Good=good_quality,
-    )
     tag_module.write = Mock(side_effect=write_tag)
     tag_module.readBlocking = Mock(side_effect=read_tags)
     tag_module.writeBlocking = Mock(side_effect=write_tags)
@@ -510,7 +527,7 @@ def test_generated_project_runs_every_http_operation(tmp_path, monkeypatch):
         "com.inductiveautomation.ignition.common.model.values"
     )
     value_modules.BasicQualifiedValue = BasicQualifiedValue
-    value_modules.QualityCode = quality_code
+    value_modules.QualityCode = QualityCode
     for package_name in (
         "com",
         "com.inductiveautomation",

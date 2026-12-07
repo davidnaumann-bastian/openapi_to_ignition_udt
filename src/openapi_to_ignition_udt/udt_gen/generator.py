@@ -131,6 +131,7 @@ def _atomic_tag(name: str, schema: Mapping[str, Any]) -> dict[str, Any]:
         "dataType": data_type,
         "value": _default_value(schema),
         "enabled": True,
+        "readOnly": False,
     }
     if isinstance(schema.get("description"), str):
         tag["documentation"] = schema["description"]
@@ -177,6 +178,7 @@ def _schema_tag(
                 "dataType": "String",
                 "value": "",
                 "enabled": True,
+                "readOnly": False,
                 "documentation": (
                     "Array of $ref: "
                     + str(items["$ref"])
@@ -197,6 +199,7 @@ def _schema_tag(
                 "dataType": "String",
                 "value": "",
                 "enabled": True,
+                "readOnly": False,
                 "documentation": "Nested object stored as JSON text",
             }
     return _atomic_tag(name, schema)
@@ -236,6 +239,7 @@ def _udt_type(
                 "dataType": "String",
                 "value": "",
                 "enabled": True,
+                "readOnly": False,
                 "documentation": (
                     "OpenAPI additionalProperties were preserved as JSON text."
                 ),
