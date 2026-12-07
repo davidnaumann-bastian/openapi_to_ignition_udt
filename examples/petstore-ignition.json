@@ -79,24 +79,6 @@
           ]
         }
       ]
-    },
-    {
-      "name": "OpenApi",
-      "tagType": "Folder",
-      "tags": [
-        {
-          "name": "Owner",
-          "tagType": "UdtInstance",
-          "typeId": "OpenApi/Owner",
-          "enabled": true
-        },
-        {
-          "name": "Pet",
-          "tagType": "UdtInstance",
-          "typeId": "OpenApi/Pet",
-          "enabled": true
-        }
-      ]
     }
   ]
 }

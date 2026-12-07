@@ -1,0 +1,580 @@
+{
+  "tags": [
+    {
+      "name": "_types_",
+      "tagType": "Folder",
+      "tags": [
+        {
+          "name": "MovuLiftApi",
+          "tagType": "Folder",
+          "tags": [
+            {
+              "name": "CheckpointErrorCode",
+              "tagType": "UdtType",
+              "tags": []
+            },
+            {
+              "name": "CheckpointErrorDetails",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "errorCode",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "message",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "HttpValidationProblemDetails",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "type",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "title",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "status",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int4",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "detail",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "instance",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "errors",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "LiftCheckpointResult",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "missionId",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int8",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "liftIdentifier",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "position",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "result",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true,
+                  "documentation": "Allowed values: Success, Failure"
+                },
+                {
+                  "name": "errorDetails",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true,
+                  "documentation": "Array of $ref: #/components/schemas/CheckpointErrorDetails (JSON array stored as a string)"
+                }
+              ]
+            },
+            {
+              "name": "LiftHandlingType",
+              "tagType": "UdtType",
+              "tags": []
+            },
+            {
+              "name": "LiftLoadMovedRequest",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "barcode",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "liftIdentifier",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "position",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "reason",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "LiftLoadRequest",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "liftIdentifier",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "barcode",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "LiftMission",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "missionId",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int8",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "destination",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "intendedDelivery",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "handlingType",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true,
+                  "documentation": "Allowed values: Pallet, Shuttle, LoadedShuttle"
+                }
+              ]
+            },
+            {
+              "name": "LiftResult",
+              "tagType": "UdtType",
+              "tags": []
+            },
+            {
+              "name": "LiftStateDetails",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "liftIdentifier",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "enabled",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Boolean",
+                  "value": false,
+                  "enabled": true
+                },
+                {
+                  "name": "message",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "LiftStatus",
+              "tagType": "UdtType",
+              "tags": []
+            },
+            {
+              "name": "LiftStatusDetails",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "liftIdentifier",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "currentStatus",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true,
+                  "documentation": "Allowed values: Running, Stopped, Faulted"
+                },
+                {
+                  "name": "eStopPulled",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Boolean",
+                  "value": false,
+                  "enabled": true
+                },
+                {
+                  "name": "alarmActive",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Boolean",
+                  "value": false,
+                  "enabled": true
+                },
+                {
+                  "name": "message",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "MovuHealth",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "apiStatus",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true,
+                  "documentation": "Allowed values: Unhealthy, Degraded, Healthy"
+                },
+                {
+                  "name": "healthChecks",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true,
+                  "documentation": "Array of $ref: #/components/schemas/MovuHealthCheck (JSON array stored as a string)"
+                }
+              ]
+            },
+            {
+              "name": "MovuHealthCheck",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "name",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "status",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true,
+                  "documentation": "Allowed values: Unhealthy, Degraded, Healthy"
+                }
+              ]
+            },
+            {
+              "name": "MovuHealthStatus",
+              "tagType": "UdtType",
+              "tags": []
+            },
+            {
+              "name": "MovuPositionDetails",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "disabled",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Boolean",
+                  "value": false,
+                  "enabled": true
+                },
+                {
+                  "name": "barcode",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "PlcUnprocessableDetails",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "reason",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true,
+                  "documentation": "Allowed values: Fault, Hold"
+                },
+                {
+                  "name": "message",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "PlcUnprocessableReasonType",
+              "tagType": "UdtType",
+              "tags": []
+            },
+            {
+              "name": "PositionDirection",
+              "tagType": "UdtType",
+              "tags": []
+            },
+            {
+              "name": "PositionStateDetails",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "position",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "direction",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true,
+                  "documentation": "Allowed values: Inbound, Outbound"
+                },
+                {
+                  "name": "enabled",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Boolean",
+                  "value": false,
+                  "enabled": true
+                },
+                {
+                  "name": "message",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "PositionStatus",
+              "tagType": "UdtType",
+              "tags": []
+            },
+            {
+              "name": "PositionStatusDetails",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "position",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "currentStatus",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true,
+                  "documentation": "Allowed values: Empty, Occupied, Faulted, Mismatch"
+                },
+                {
+                  "name": "liftIdentifier",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "barcode",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "message",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "ProblemDetails",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "type",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "title",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "status",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int4",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "detail",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "instance",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

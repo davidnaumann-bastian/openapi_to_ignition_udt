@@ -302,16 +302,6 @@ def convert_openapi(
             _udt_type(document, str(name), raw_schema, prefix, normalized_folder)
         )
 
-    instances = [
-        {
-            "name": udt["name"],
-            "tagType": "UdtInstance",
-            "typeId": _udt_type_id(str(name), prefix, normalized_folder),
-            "enabled": True,
-        }
-        for name, udt in zip(selected, udts)
-    ]
-
     return {
         "tags": [
             {
@@ -324,12 +314,7 @@ def convert_openapi(
                         "tags": udts,
                     }
                 ],
-            },
-            {
-                "name": normalized_folder,
-                "tagType": "Folder",
-                "tags": instances,
-            },
+            }
         ]
     }
 
