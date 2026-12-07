@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import json
 import re
+from importlib.resources import files
 from pathlib import Path
+from string import Template
 from typing import Any, Iterable, Mapping
 
 
@@ -411,152 +413,21 @@ def generate_jython(
     if class_name[0].isdigit():
         class_name = "OpenApi" + class_name
 
-    lines = [
-        "import urllib",
-        "",
-        "import system.net",
-        "import system.tag",
-        "import system.util",
-        "",
-        "",
-        "class " + class_name + ":",
-        "\tdef __init__(self, base_url=\"http://localhost\", tag_provider="
-        + repr(tag_provider)
-        + ", tag_root="
-        + repr(tag_root)
-        + "):",
-        "\t\tself.url = base_url.rstrip(\"/\")",
-        "\t\tself.tag_provider = tag_provider or \"default\"",
-        "\t\tself.tag_root = tag_root.strip(\"/ \")",
-        "\t\tself.client = system.net.httpClient(timeout=10000)",
-        "\t\tself.headers = {\"Content-Type\": \"application/json\", \"Accept\": \"application/json\"}",
-        "",
-        "\tdef _url(self, path):",
-        "\t\treturn self.url.rstrip(\"/\") + \"/\" + path.lstrip(\"/\")",
-        "",
-        "\tdef _default_tag_path(self, tag_name):",
-        "\t\tparts = [self.tag_provider]",
-        "\t\tif self.tag_root:",
-        "\t\t\tparts.extend(self.tag_root.split(\"/\"))",
-        "\t\tparts.append(tag_name)",
-        "\t\treturn \"[\" + parts[0] + \"]\" + \"/\".join(parts[1:])",
-        "",
-        "\tdef _parent_path(self, tag_path):",
-        "\t\treturn tag_path.rsplit(\"/\", 1)[0]",
-        "",
-        "\tdef _member_name(self, tag_path):",
-        "\t\treturn tag_path.rstrip(\"/\").rsplit(\"/\", 1)[-1]",
-        "",
-        "\tdef _ensure_instance(self, tag_path, udt_type):",
-        "\t\ttag = {",
-        "\t\t\t\"name\": self._member_name(tag_path),",
-        "\t\t\t\"tagType\": \"UdtInstance\",",
-        "\t\t\t\"typeId\": udt_type",
-        "\t\t}",
-        "\t\tsystem.tag.configure(self._parent_path(tag_path), [tag], \"m\")",
-        "",
-        "\tdef _decode_response(self, response):",
-        "\t\ttext = getattr(response, \"text\", \"\")",
-        "\t\tif text is None:",
-        "\t\t\treturn None",
-        "\t\ttext = str(text).strip()",
-        "\t\tif not text:",
-        "\t\t\treturn None",
-        "\t\ttry:",
-        "\t\t\treturn system.util.jsonDecode(text)",
-        "\t\texcept Exception:",
-        "\t\t\treturn None",
-        "",
-        "\tdef _is_success(self, response):",
-        "\t\ttry:",
-        "\t\t\tstatus = response.getStatusCode()",
-        "\t\t\treturn 200 <= status < 300",
-        "\t\texcept Exception:",
-        "\t\t\treturn False",
-        "",
-        "\tdef _populate_object(self, base_path, value):",
-        "\t\tif isinstance(value, dict):",
-        "\t\t\tfor key in value:",
-        "\t\t\t\tchild_path = base_path + \"/\" + str(key)",
-        "\t\t\t\tchild_value = value[key]",
-        "\t\t\t\tif isinstance(child_value, dict):",
-        "\t\t\t\t\tself._populate_object(child_path, child_value)",
-        "\t\t\t\telif isinstance(child_value, list):",
-        "\t\t\t\t\tsystem.tag.write(child_path, system.util.jsonEncode(child_value))",
-        "\t\t\t\telse:",
-        "\t\t\t\t\tsystem.tag.write(child_path, child_value)",
-        "",
-        "\tdef _populate_response(self, response, udt_type, tag_name, tag_path=None, item_udt_type=None):",
-        "\t\tif not self._is_success(response):",
-        "\t\t\treturn False",
-        "\t\tpayload = self._decode_response(response)",
-        "\t\tif payload is None:",
-        "\t\t\treturn False",
-        "\t\tinstance_path = tag_path or self._default_tag_path(tag_name)",
-        "\t\tif isinstance(payload, list):",
-        "\t\t\tif item_udt_type:",
-        "\t\t\t\tfolder = {",
-        "\t\t\t\t\t\"name\": self._member_name(instance_path),",
-        "\t\t\t\t\t\"tagType\": \"Folder\",",
-        "\t\t\t\t\t\"tags\": []",
-        "\t\t\t\t}",
-        "\t\t\t\tsystem.tag.configure(self._parent_path(instance_path), [folder], \"m\")",
-        "\t\t\t\tfor index in range(len(payload)):",
-        "\t\t\t\t\titem_path = instance_path + \"/\" + str(index)",
-        "\t\t\t\t\tself._ensure_instance(item_path, item_udt_type)",
-        "\t\t\t\t\tself._populate_object(item_path, payload[index])",
-        "\t\t\telse:",
-        "\t\t\t\ttag = {",
-        "\t\t\t\t\t\"name\": self._member_name(instance_path),",
-        "\t\t\t\t\t\"tagType\": \"AtomicTag\",",
-        "\t\t\t\t\t\"valueSource\": \"memory\",",
-        "\t\t\t\t\t\"dataType\": \"String\",",
-        "\t\t\t\t\t\"value\": \"\"",
-        "\t\t\t\t}",
-        "\t\t\t\tsystem.tag.configure(self._parent_path(instance_path), [tag], \"m\")",
-        "\t\t\t\tsystem.tag.write(instance_path, system.util.jsonEncode(payload))",
-        "\t\t\treturn True",
-        "\t\tif isinstance(payload, dict):",
-        "\t\t\tif udt_type:",
-        "\t\t\t\tself._ensure_instance(instance_path, udt_type)",
-        "\t\t\tself._populate_object(instance_path, payload)",
-        "\t\t\treturn True",
-        "\t\ttag = {",
-        "\t\t\t\"name\": self._member_name(instance_path),",
-        "\t\t\t\"tagType\": \"AtomicTag\",",
-        "\t\t\t\"valueSource\": \"memory\",",
-        "\t\t\t\"dataType\": \"String\",",
-        "\t\t\t\"value\": \"\"",
-        "\t\t}",
-        "\t\tsystem.tag.configure(self._parent_path(instance_path), [tag], \"m\")",
-        "\t\tsystem.tag.write(instance_path, system.util.jsonEncode(payload))",
-        "\t\treturn True",
-        "",
-        "\tdef _request(self, method, path, body=None, udt_type=None, tag_name=None, tag_path=None, item_udt_type=None, query=None):",
-        "\t\tfull_path = self._url(path)",
-        "\t\tif query:",
-        "\t\t\tfull_path = full_path + \"?\" + urllib.urlencode(query)",
-        "\t\tmethod = method.upper()",
-        "\t\tif method == \"GET\":",
-        "\t\t\tresponse = self.client.get(full_path, headers=self.headers)",
-        "\t\telif method == \"POST\":",
-        "\t\t\tresponse = self.client.post(full_path, data=system.util.jsonEncode(body), headers=self.headers)",
-        "\t\telif method == \"PUT\":",
-        "\t\t\tresponse = self.client.put(full_path, data=system.util.jsonEncode(body), headers=self.headers)",
-        "\t\telif method == \"DELETE\":",
-        "\t\t\tresponse = self.client.delete(full_path, headers=self.headers)",
-        "\t\telse:",
-        "\t\t\tresponse = self.client.request(method, full_path, data=system.util.jsonEncode(body), headers=self.headers)",
-        "\t\tif udt_type or item_udt_type:",
-        "\t\t\tself._populate_response(response, udt_type, tag_name, tag_path, item_udt_type)",
-        "\t\treturn response",
-        "",
-    ]
-
     paths = document.get("paths")
     if not isinstance(paths, Mapping):
         raise ConversionError("OpenAPI document has no paths object")
 
+    templates = files("openapi_to_ignition_udt").joinpath("templates")
+    try:
+        client_template = Template(
+            templates.joinpath("jython_client.py.tmpl").read_text(encoding="utf-8")
+        )
+        operation_template = Template(
+            templates.joinpath("jython_operation.py.tmpl").read_text(encoding="utf-8")
+        )
+    except OSError as exc:
+        raise ConversionError(f"Could not read Jython template: {exc}") from exc
+    operations: list[str] = []
     used_names: set[str] = set()
     for path_template, path_item in paths.items():
         if not isinstance(path_template, str) or not isinstance(path_item, Mapping):
@@ -594,20 +465,14 @@ def generate_jython(
             )
             args.append("tag_path=None")
             signature = ", ".join(["self"] + args)
-            lines.append("\tdef " + method_name + "(" + signature + "):")
-
-            if path_params:
-                lines.append("\t\tpath = " + repr(path_template))
-                for parameter_name in path_params:
-                    lines.append(
-                        "\t\tpath = path.replace("
-                        + repr("{" + parameter_name + "}")
-                        + ", str("
-                        + parameter_name
-                        + "))"
-                    )
-            else:
-                lines.append("\t\tpath = " + repr(path_template))
+            path_replacements = "".join(
+                "\t\tpath = path.replace("
+                + repr("{" + parameter_name + "}")
+                + ", str("
+                + parameter_name
+                + "))\n"
+                for parameter_name in path_params
+            )
 
             response_schema = _success_response_schema(operation)
             udt_type, item_type = _schema_name(response_schema, prefix)
@@ -634,12 +499,22 @@ def generate_jython(
                 request_args.append("tag_name=" + repr(method_name))
 
             request_args.append("tag_path=tag_path")
-            lines.append("\t\treturn self._request(" + ", ".join(request_args) + ", query=None)")
-            lines.append("")
+            operations.append(
+                operation_template.substitute(
+                    method_name=method_name,
+                    signature=signature,
+                    path=repr(path_template),
+                    path_replacements=path_replacements,
+                    request_args=", ".join(request_args),
+                )
+            )
 
-    if len(lines[-1]) == 0:
-        lines.append("\tpass")
-    return "\n".join(lines) + "\n"
+    return client_template.substitute(
+        class_name=class_name,
+        tag_provider=repr(tag_provider),
+        tag_root=repr(tag_root),
+        operations="".join(operations),
+    )
 
 
 def generate_jython_file(

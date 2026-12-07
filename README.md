@@ -90,6 +90,8 @@ poetry run python -m openapi_to_ignition_udt.cli openapi.json \
 
 The generated Jython client keeps HTTP response behavior and additionally populates imported UDT instances for successful JSON responses. Primitive fields write to matching UDT members, nested objects follow nested member paths, lists are JSON-encoded unless an item UDT is known, and every operation accepts an optional `tag_path` override.
 
+The client and operation source templates are in `src/openapi_to_ignition_udt/templates/`. They use Python `string.Template` placeholders; escape literal dollar signs as `$$`.
+
 ## Test
 
 ```powershell

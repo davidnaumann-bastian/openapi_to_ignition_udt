@@ -1,7 +1,9 @@
 import json
+from importlib.resources import files
 
 import pytest
 
+import openapi_to_ignition_udt.converter as converter
 from openapi_to_ignition_udt import (
     ConversionError,
     convert_openapi,
@@ -167,3 +169,54 @@ def test_generate_jython_populates_udt_instances():
     assert "def get_pet(self, petId, tag_path=None):" in source
     assert "udt_type='Pet'" in source
     assert "_ensure_instance(instance_path, udt_type)" in source
+
+
+def test_generate_jython_uses_packaged_templates(tmp_path, monkeypatch):
+    template_dir = tmp_path / "templates"
+    template_dir.mkdir()
+    packaged = files("openapi_to_ignition_udt").joinpath("templates")
+    for name in ("jython_client.py.tmpl", "jython_operation.py.tmpl"):
+        contents = packaged.joinpath(name).read_text(encoding="utf-8")
+        (template_dir / name).write_text(
+            contents.replace("import urllib", "import urllib\n# custom client"),
+            encoding="utf-8",
+        )
+    operation = template_dir / "jython_operation.py.tmpl"
+    operation.write_text(
+        operation.read_text(encoding="utf-8").replace(
+            "path = ${path}", "path = ${path}  # custom operation"
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(converter, "files", lambda package: tmp_path)
+
+    source = generate_jython(
+        {"paths": {
+            "/pets/{id}": {
+                "parameters": [{"name": "id", "in": "path"}],
+                "post": {"requestBody": {}},
+            }
+        }},
+        class_name="Pet-Client",
+        tag_provider="provider'$value",
+        tag_root="root/$value",
+    )
+
+    compile(source, "generated_code.py", "exec")
+    assert "# custom client" in source
+    assert "# custom operation" in source
+    assert "class PetClient:" in source
+    assert 'tag_provider="provider\'$value"' in source
+    assert "tag_root='root/$value'" in source
+    assert "path.replace('{id}', str(id))" in source
+    assert "self._request('POST', path, body," in source
+
+
+def test_generate_jython_empty_paths_and_missing_template(tmp_path, monkeypatch):
+    source = generate_jython({"paths": {}})
+    compile(source, "generated_code.py", "exec")
+    assert source.endswith("\tpass\n")
+
+    monkeypatch.setattr(converter, "files", lambda package: tmp_path)
+    with pytest.raises(ConversionError, match="Could not read Jython template"):
+        generate_jython({"paths": {}})

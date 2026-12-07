@@ -5,6 +5,7 @@ description = "Convert OpenAPI component schemas into an Ignition UDT JSON impor
 authors = ["David <david@example.com>"]
 readme = "README.md"
 packages = [{ include = "openapi_to_ignition_udt", from = "src" }]
+include = [{ path = "src/openapi_to_ignition_udt/templates/*.tmpl", format = ["sdist", "wheel"] }]
 
 [tool.poetry.dependencies]
 python = ">=3.10,<4.0"
