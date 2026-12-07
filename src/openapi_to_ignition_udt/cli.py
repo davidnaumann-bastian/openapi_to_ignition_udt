@@ -3,11 +3,9 @@ from __future__ import annotations
 import argparse
 import sys
 
-from .converter import (
-    ConversionError,
-    convert_openapi_file,
-    generate_jython_file,
-)
+from .errors import ConversionError
+from .jython_gen import generate_jython_file
+from .udt_gen import convert_openapi_file
 
 
 def build_parser() -> argparse.ArgumentParser:

@@ -5,10 +5,10 @@ description = "Convert OpenAPI component schemas into an Ignition UDT JSON impor
 authors = ["David <david@example.com>"]
 readme = "README.md"
 packages = [{ include = "openapi_to_ignition_udt", from = "src" }]
-include = [{ path = "src/openapi_to_ignition_udt/templates/*.tmpl", format = ["sdist", "wheel"] }]
+include = [{ path = "src/openapi_to_ignition_udt/jython_gen/templates/*.tmpl", format = ["sdist", "wheel"] }]
 
 [tool.poetry.dependencies]
-python = ">=3.10,<4.0"
+python = ">=3.11,<4.0"
 
 [tool.poetry.scripts]
 openapi-to-ignition = "openapi_to_ignition_udt.cli:main"
@@ -16,6 +16,7 @@ openapi-to-ignition-gui = "openapi_to_ignition_udt.gui:main"
 
 [tool.poetry.group.dev.dependencies]
 pytest = ">=8.0,<9.0"
+coverage = "^7.18.0"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]

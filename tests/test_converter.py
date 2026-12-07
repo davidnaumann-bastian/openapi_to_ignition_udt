@@ -10,6 +10,12 @@ from openapi_to_ignition_udt import (
     generate_jython,
 )
 from openapi_to_ignition_udt.cli import main
+from openapi_to_ignition_udt.jython_gen import (
+    generate_jython as library_generate_jython,
+)
+from openapi_to_ignition_udt.udt_gen import (
+    convert_openapi as library_convert_openapi,
+)
 
 
 @pytest.fixture
@@ -58,6 +64,11 @@ def test_convert_openapi_maps_types(openapi_document):
     assert tags["owner"]["tagType"] == "UdtInstance"
     assert tags["owner"]["typeId"] == "Owner"
     assert tags["aliases"]["dataType"] == "String"
+
+
+def test_generator_library_exports_match_package_api(openapi_document):
+    assert library_convert_openapi(openapi_document) == convert_openapi(openapi_document)
+    assert library_generate_jython({"paths": {}}) == generate_jython({"paths": {}})
 
 
 def test_prefix_and_schema_filter(openapi_document):
@@ -174,7 +185,7 @@ def test_generate_jython_populates_udt_instances():
 def test_generate_jython_uses_packaged_templates(tmp_path, monkeypatch):
     template_dir = tmp_path / "templates"
     template_dir.mkdir()
-    packaged = files("openapi_to_ignition_udt").joinpath("templates")
+    packaged = files("openapi_to_ignition_udt.jython_gen").joinpath("templates")
     for name in ("jython_client.py.tmpl", "jython_operation.py.tmpl"):
         contents = packaged.joinpath(name).read_text(encoding="utf-8")
         (template_dir / name).write_text(
@@ -188,7 +199,7 @@ def test_generate_jython_uses_packaged_templates(tmp_path, monkeypatch):
         ),
         encoding="utf-8",
     )
-    monkeypatch.setattr(converter, "files", lambda package: tmp_path)
+    monkeypatch.setattr(converter, "files", lambda _package: tmp_path)
 
     source = generate_jython(
         {"paths": {
@@ -217,6 +228,6 @@ def test_generate_jython_empty_paths_and_missing_template(tmp_path, monkeypatch)
     compile(source, "generated_code.py", "exec")
     assert source.endswith("\tpass\n")
 
-    monkeypatch.setattr(converter, "files", lambda package: tmp_path)
+    monkeypatch.setattr(converter, "files", lambda _package: tmp_path)
     with pytest.raises(ConversionError, match="Could not read Jython template"):
         generate_jython({"paths": {}})

@@ -5,11 +5,9 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 from typing import Iterable
 
-from .converter import (
-    ConversionError,
-    convert_openapi_file,
-    generate_jython_file,
-)
+from .errors import ConversionError
+from .jython_gen import generate_jython_file
+from .udt_gen import convert_openapi_file
 
 
 class OpenApiIgnitionGui:
