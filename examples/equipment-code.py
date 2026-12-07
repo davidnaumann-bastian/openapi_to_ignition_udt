@@ -135,56 +135,56 @@ class MovuEquipmentClient:
 
 	def equipment_health(self, tag_path=None):
 		path = '/movu-api/equipment/v1/health'
-		return self._request('GET', path, None, udt_type='MovuHealth', tag_name='equipment_health', tag_path=tag_path, query=None)
+		return self._request('GET', path, None, udt_type='OpenApi/MovuHealth', tag_name='equipment_health', tag_path=tag_path, query=None)
 
 	def load_selection(self, body=None, tag_path=None):
 		path = '/movu-api/equipment/v1/load/load-selection'
-		return self._request('POST', path, body, udt_type='EligibleLoad', tag_name='load_selection', tag_path=tag_path, query=None)
+		return self._request('POST', path, body, udt_type='OpenApi/EligibleLoad', tag_name='load_selection', tag_path=tag_path, query=None)
 
 	def store_entry_selection(self, body=None, tag_path=None):
 		path = '/movu-api/equipment/v1/load/store/entry-selection'
-		return self._request('POST', path, body, udt_type='EntryResult', tag_name='store_entry_selection', tag_path=tag_path, query=None)
+		return self._request('POST', path, body, udt_type='OpenApi/EntryResult', tag_name='store_entry_selection', tag_path=tag_path, query=None)
 
 	def transfer_entry_selection(self, body=None, tag_path=None):
 		path = '/movu-api/equipment/v1/load/transfer/entry-selection'
-		return self._request('POST', path, body, udt_type='EntryResult', tag_name='transfer_entry_selection', tag_path=tag_path, query=None)
+		return self._request('POST', path, body, udt_type='OpenApi/EntryResult', tag_name='transfer_entry_selection', tag_path=tag_path, query=None)
 
 	def upsert_load_by_extern_id(self, externId, body=None, tag_path=None):
 		path = '/movu-api/equipment/v1/load/{externId}'
 		path = path.replace('{externId}', str(externId))
-		return self._request('PUT', path, body, udt_type='LoadIdentifier', tag_name='upsert_load_by_extern_id', tag_path=tag_path, query=None)
+		return self._request('PUT', path, body, udt_type='OpenApi/LoadIdentifier', tag_name='upsert_load_by_extern_id', tag_path=tag_path, query=None)
 
 	def cancel_mission_external(self, externId, tag_path=None):
 		path = '/movu-api/equipment/v1/mission/extern/{externId}/cancel'
 		path = path.replace('{externId}', str(externId))
-		return self._request('PUT', path, None, udt_type='CancellationDetails', tag_name='cancel_mission_external', tag_path=tag_path, query=None)
+		return self._request('PUT', path, None, udt_type='OpenApi/CancellationDetails', tag_name='cancel_mission_external', tag_path=tag_path, query=None)
 
 	def cancel_mission(self, missionId, tag_path=None):
 		path = '/movu-api/equipment/v1/mission/{missionId}/cancel'
 		path = path.replace('{missionId}', str(missionId))
-		return self._request('PUT', path, None, udt_type='CancellationDetails', tag_name='cancel_mission', tag_path=tag_path, query=None)
+		return self._request('PUT', path, None, udt_type='OpenApi/CancellationDetails', tag_name='cancel_mission', tag_path=tag_path, query=None)
 
 	def retrieve_load(self, body=None, tag_path=None):
 		path = '/movu-api/equipment/v1/mission/retrieve'
-		return self._request('POST', path, body, udt_type='MissionIdentifier', tag_name='retrieve_load', tag_path=tag_path, query=None)
+		return self._request('POST', path, body, udt_type='OpenApi/MissionIdentifier', tag_name='retrieve_load', tag_path=tag_path, query=None)
 
 	def store_load(self, body=None, tag_path=None):
 		path = '/movu-api/equipment/v1/mission/store'
-		return self._request('POST', path, body, udt_type='MissionIdentifier', tag_name='store_load', tag_path=tag_path, query=None)
+		return self._request('POST', path, body, udt_type='OpenApi/MissionIdentifier', tag_name='store_load', tag_path=tag_path, query=None)
 
 	def transfer_load(self, body=None, tag_path=None):
 		path = '/movu-api/equipment/v1/mission/transfer'
-		return self._request('POST', path, body, udt_type='MissionIdentifier', tag_name='transfer_load', tag_path=tag_path, query=None)
+		return self._request('POST', path, body, udt_type='OpenApi/MissionIdentifier', tag_name='transfer_load', tag_path=tag_path, query=None)
 
 	def get_mission_external(self, externId, tag_path=None):
 		path = '/movu-api/equipment/v1/mission/extern/{externId}'
 		path = path.replace('{externId}', str(externId))
-		return self._request('GET', path, None, udt_type='MissionDetails', tag_name='get_mission_external', tag_path=tag_path, query=None)
+		return self._request('GET', path, None, udt_type='OpenApi/MissionDetails', tag_name='get_mission_external', tag_path=tag_path, query=None)
 
 	def get_mission(self, missionId, tag_path=None):
 		path = '/movu-api/equipment/v1/mission/{missionId}'
 		path = path.replace('{missionId}', str(missionId))
-		return self._request('GET', path, None, udt_type='MissionDetails', tag_name='get_mission', tag_path=tag_path, query=None)
+		return self._request('GET', path, None, udt_type='OpenApi/MissionDetails', tag_name='get_mission', tag_path=tag_path, query=None)
 
 	def update_mission_priority(self, missionId, tag_path=None):
 		path = '/movu-api/equipment/v1/mission/{missionId}/priority'
@@ -194,11 +194,11 @@ class MovuEquipmentClient:
 	def cancel_task(self, taskId, tag_path=None):
 		path = '/movu-api/equipment/v1/task/{taskId}/cancel'
 		path = path.replace('{taskId}', str(taskId))
-		return self._request('PUT', path, None, udt_type='CancellationDetails', tag_name='cancel_task', tag_path=tag_path, query=None)
+		return self._request('PUT', path, None, udt_type='OpenApi/CancellationDetails', tag_name='cancel_task', tag_path=tag_path, query=None)
 
 	def get_task(self, taskId, tag_path=None):
 		path = '/movu-api/equipment/v1/task/{taskId}'
 		path = path.replace('{taskId}', str(taskId))
-		return self._request('GET', path, None, udt_type='TaskDetails', tag_name='get_task', tag_path=tag_path, query=None)
+		return self._request('GET', path, None, udt_type='OpenApi/TaskDetails', tag_name='get_task', tag_path=tag_path, query=None)
 
 	pass

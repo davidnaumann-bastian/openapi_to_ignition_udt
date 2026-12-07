@@ -148,6 +148,7 @@ def _schema_tag(
     name: str,
     raw_schema: Mapping[str, Any],
     prefix: str,
+    folder: str,
 ) -> dict[str, Any]:
     schema = _merge_all_of(document, raw_schema)
     if "$ref" in raw_schema:
@@ -161,7 +162,7 @@ def _schema_tag(
         return {
             "name": name,
             "tagType": "UdtInstance",
-            "typeId": f"{prefix}{ref_name}",
+            "typeId": _udt_type_id(ref_name, prefix, folder),
             "enabled": True,
         }
 
@@ -206,6 +207,7 @@ def _udt_type(
     name: str,
     raw_schema: Mapping[str, Any],
     prefix: str,
+    folder: str,
 ) -> dict[str, Any]:
     schema = _merge_all_of(document, raw_schema)
     properties = schema.get("properties")
@@ -217,7 +219,13 @@ def _udt_type(
                     f"Schema property {name}.{property_name} must be an object"
                 )
             tags.append(
-                _schema_tag(document, str(property_name), property_schema, prefix)
+                _schema_tag(
+                    document,
+                    str(property_name),
+                    property_schema,
+                    prefix,
+                    folder,
+                )
             )
     elif schema.get("additionalProperties") is not None:
         tags.append(
@@ -244,11 +252,25 @@ def _udt_type(
     return udt
 
 
+def _normalize_folder(folder: str) -> str:
+    normalized = folder.strip().strip("/")
+    if not normalized:
+        raise ConversionError("The UDT folder name cannot be empty")
+    if "/" in normalized:
+        raise ConversionError("The UDT folder name cannot contain '/'")
+    return normalized
+
+
+def _udt_type_id(name: str, prefix: str, folder: str) -> str:
+    return f"{folder}/{prefix}{name}"
+
+
 def convert_openapi(
     document: Mapping[str, Any],
     *,
     prefix: str = "",
     include_schemas: Iterable[str] | None = None,
+    folder: str = "OpenApi",
 ) -> dict[str, Any]:
     if not isinstance(document, Mapping):
         raise ConversionError("The OpenAPI document must be a JSON object")
@@ -270,14 +292,46 @@ def convert_openapi(
                 "Unknown component schema(s): " + ", ".join(missing)
             )
 
+    normalized_folder = _normalize_folder(folder)
     udts: list[dict[str, Any]] = []
     for name in selected:
         raw_schema = schemas[name]
         if not isinstance(raw_schema, Mapping):
             raise ConversionError(f"Component schema {name} must be an object")
-        udts.append(_udt_type(document, str(name), raw_schema, prefix))
+        udts.append(
+            _udt_type(document, str(name), raw_schema, prefix, normalized_folder)
+        )
 
-    return {"tags": udts}
+    instances = [
+        {
+            "name": udt["name"],
+            "tagType": "UdtInstance",
+            "typeId": _udt_type_id(str(name), prefix, normalized_folder),
+            "enabled": True,
+        }
+        for name, udt in zip(selected, udts)
+    ]
+
+    return {
+        "tags": [
+            {
+                "name": "_types_",
+                "tagType": "Folder",
+                "tags": [
+                    {
+                        "name": normalized_folder,
+                        "tagType": "Folder",
+                        "tags": udts,
+                    }
+                ],
+            },
+            {
+                "name": normalized_folder,
+                "tagType": "Folder",
+                "tags": instances,
+            },
+        ]
+    }
 
 
 def convert_openapi_file(
@@ -287,6 +341,7 @@ def convert_openapi_file(
     prefix: str = "",
     include_schemas: Iterable[str] | None = None,
     indent: int = 2,
+    folder: str = "OpenApi",
 ) -> Path:
     input_file = Path(input_path)
     try:
@@ -303,6 +358,7 @@ def convert_openapi_file(
         document,
         prefix=prefix,
         include_schemas=include_schemas,
+        folder=folder,
     )
     output_file = Path(output_path)
     try:

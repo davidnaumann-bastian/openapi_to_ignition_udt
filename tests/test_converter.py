@@ -53,7 +53,13 @@ def openapi_document():
 def test_convert_openapi_maps_types(openapi_document):
     result = convert_openapi(openapi_document)
 
-    pet = result["tags"][0]
+    types_root = result["tags"][0]
+    assert types_root["name"] == "_types_"
+    assert types_root["tagType"] == "Folder"
+    folder = types_root["tags"][0]
+    assert folder["name"] == "OpenApi"
+    assert folder["tagType"] == "Folder"
+    pet = folder["tags"][0]
     assert pet["name"] == "Pet"
     assert pet["tagType"] == "UdtType"
     tags = {tag["name"]: tag for tag in pet["tags"]}
@@ -62,8 +68,16 @@ def test_convert_openapi_maps_types(openapi_document):
     assert tags["active"]["value"] is True
     assert tags["weight"]["dataType"] == "Float8"
     assert tags["owner"]["tagType"] == "UdtInstance"
-    assert tags["owner"]["typeId"] == "Owner"
+    assert tags["owner"]["typeId"] == "OpenApi/Owner"
     assert tags["aliases"]["dataType"] == "String"
+    instance_folder = result["tags"][1]
+    assert instance_folder["name"] == "OpenApi"
+    assert {
+        (tag["name"], tag["typeId"]) for tag in instance_folder["tags"]
+    } == {
+        ("Pet", "OpenApi/Pet"),
+        ("Owner", "OpenApi/Owner"),
+    }
 
 
 def test_generator_library_exports_match_package_api(openapi_document):
@@ -76,8 +90,27 @@ def test_prefix_and_schema_filter(openapi_document):
         openapi_document,
         prefix="API_",
         include_schemas=["Owner"],
+        folder="Equipment",
     )
-    assert [tag["name"] for tag in result["tags"]] == ["API_Owner"]
+    assert result["tags"][0]["tags"][0]["name"] == "Equipment"
+    assert [
+        tag["name"] for tag in result["tags"][0]["tags"][0]["tags"]
+    ] == ["API_Owner"]
+    assert result["tags"][1]["tags"] == [
+        {
+            "name": "API_Owner",
+            "tagType": "UdtInstance",
+            "typeId": "Equipment/API_Owner",
+            "enabled": True,
+        }
+    ]
+
+
+def test_udt_folder_must_be_single_nonempty_name(openapi_document):
+    with pytest.raises(ConversionError, match="cannot be empty"):
+        convert_openapi(openapi_document, folder=" / ")
+    with pytest.raises(ConversionError, match="cannot contain"):
+        convert_openapi(openapi_document, folder="OpenApi/Equipment")
 
 
 def test_unknown_schema_error(openapi_document):
@@ -110,7 +143,8 @@ def test_enum_reference_becomes_atomic_tag():
     }
 
     result = convert_openapi(document)
-    machine = next(tag for tag in result["tags"] if tag["name"] == "Machine")
+    udts = result["tags"][0]["tags"][0]["tags"]
+    machine = next(tag for tag in udts if tag["name"] == "Machine")
     status = machine["tags"][0]
     assert status["tagType"] == "AtomicTag"
     assert status["dataType"] == "String"
@@ -122,9 +156,22 @@ def test_cli_writes_output(tmp_path, openapi_document):
     output_file = tmp_path / "udts.json"
     input_file.write_text(json.dumps(openapi_document), encoding="utf-8")
 
-    assert main(["--prefix", "API_", "-o", str(output_file), str(input_file)]) == 0
+    assert main(
+        [
+            "--prefix",
+            "API_",
+            "--udt-folder",
+            "Equipment",
+            "-o",
+            str(output_file),
+            str(input_file),
+        ]
+    ) == 0
     result = json.loads(output_file.read_text(encoding="utf-8"))
-    assert result["tags"][0]["name"] == "API_Pet"
+    assert result["tags"][0]["tags"][0]["name"] == "Equipment"
+    assert result["tags"][0]["tags"][0]["tags"][0]["name"] == "API_Pet"
+    assert result["tags"][1]["name"] == "Equipment"
+    assert result["tags"][1]["tags"][0]["typeId"] == "Equipment/API_Pet"
 
 
 def test_generate_jython_populates_udt_instances():
@@ -178,7 +225,7 @@ def test_generate_jython_populates_udt_instances():
     compile(source, "generated_code.py", "exec")
     assert "import system.tag" in source
     assert "def get_pet(self, petId, tag_path=None):" in source
-    assert "udt_type='Pet'" in source
+    assert "udt_type='OpenApi/Pet'" in source
     assert "_ensure_instance(instance_path, udt_type)" in source
 
 

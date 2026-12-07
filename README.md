@@ -55,6 +55,14 @@ from openapi_to_ignition_udt import convert_openapi_file
 convert_openapi_file("openapi.json", "ignition_udts.json")
 ```
 
+Generated JSON is ready to import at the tag provider root. It creates UDT
+definitions under `_types_/OpenApi` and matching UDT implementation tags under
+`OpenApi`. The implementation tags use the definitions' memory-backed members by
+default, so engineers can change member value sources or other paths later.
+
+Use `folder="Equipment"` in the Python API or `--udt-folder Equipment` on the CLI
+to choose another folder name for both definitions and implementation tags.
+
 ## Mapping
 
 | OpenAPI | Ignition |
@@ -73,7 +81,9 @@ convert_openapi_file("openapi.json", "ignition_udts.json")
 
 OpenAPI component schemas with object properties become `UdtType` definitions. Primitive properties become memory tags. Arrays of primitive values are stored as strings because static Ignition JSON tag definitions do not map naturally to OpenAPI arrays.
 
-Import the generated JSON from the Ignition Designer Tag Browser. Right-click the target folder or `_types_` folder, choose **Import/Export**, and select the JSON file.
+Import the generated JSON at the tag provider root from the Ignition Designer
+Tag Browser. Right-click the provider root, choose **Import/Export**, and select
+the JSON file. The import creates both UDT definitions and implementation tags.
 
 ## Generate Ignition Jython
 
@@ -89,6 +99,9 @@ poetry run python -m openapi_to_ignition_udt.cli openapi.json \
 ```
 
 The generated Jython client keeps HTTP response behavior and additionally populates imported UDT instances for successful JSON responses. Primitive fields write to matching UDT members, nested objects follow nested member paths, lists are JSON-encoded unless an item UDT is known, and every operation accepts an optional `tag_path` override.
+
+Jython UDT `typeId` values use the same definition folder and prefix as the UDT
+JSON output. Pass the same `--udt-folder` and `--prefix` values to both generators.
 
 The client and operation source templates are in `src/openapi_to_ignition_udt/jython_gen/templates/`. They use Python `string.Template` placeholders; escape literal dollar signs as `$$`.
 

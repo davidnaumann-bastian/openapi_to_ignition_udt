@@ -19,6 +19,7 @@ def generate_jython(
     tag_provider: str = "default",
     tag_root: str = "OpenApi",
     prefix: str = "",
+    folder: str = "OpenApi",
 ) -> str:
     legacy_template_root = (
         None
@@ -31,6 +32,7 @@ def generate_jython(
         tag_provider=tag_provider,
         tag_root=tag_root,
         prefix=prefix,
+        folder=folder,
         template_root=legacy_template_root,
     )
 

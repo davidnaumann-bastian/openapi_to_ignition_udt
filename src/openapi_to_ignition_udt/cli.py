@@ -32,6 +32,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Convert only this components.schemas name; repeat to include several",
     )
     parser.add_argument(
+        "--udt-folder",
+        default="OpenApi",
+        help="Folder containing generated UDT definitions (default: OpenApi)",
+    )
+    parser.add_argument(
         "--indent",
         type=int,
         default=2,
@@ -73,6 +78,7 @@ def _main(argv: list[str] | None, parser: argparse.ArgumentParser) -> int:
             prefix=args.prefix,
             include_schemas=args.schemas,
             indent=args.indent,
+            folder=args.udt_folder,
         )
         if args.jython_output:
             jython_output = generate_jython_file(
@@ -82,6 +88,7 @@ def _main(argv: list[str] | None, parser: argparse.ArgumentParser) -> int:
                 tag_provider=args.tag_provider,
                 tag_root=args.tag_root,
                 prefix=args.prefix,
+                folder=args.udt_folder,
             )
             print(f"Wrote {jython_output}")
     except ConversionError as exc:

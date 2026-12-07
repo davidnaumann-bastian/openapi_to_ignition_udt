@@ -24,6 +24,7 @@ class OpenApiIgnitionGui:
         self.tag_provider = tk.StringVar(value="default")
         self.tag_root = tk.StringVar(value="OpenApi")
         self.prefix = tk.StringVar()
+        self.udt_folder = tk.StringVar(value="OpenApi")
         self.indent = tk.StringVar(value="2")
         self.status = tk.StringVar(value="Select an OpenAPI JSON file to begin.")
         self.schema_vars: dict[str, tk.BooleanVar] = {}
@@ -89,6 +90,13 @@ class OpenApiIgnitionGui:
             row=1, column=1, sticky="w", pady=(8, 0)
         )
 
+        ttk.Label(options, text="UDT folder").grid(
+            row=2, column=0, sticky="w", padx=(0, 8), pady=(8, 0)
+        )
+        ttk.Entry(options, textvariable=self.udt_folder, width=30).grid(
+            row=2, column=1, sticky="w", pady=(8, 0)
+        )
+
         ttk.Label(options, text="JSON indent").grid(
             row=1, column=2, sticky="e", pady=(8, 0)
         )
@@ -101,34 +109,34 @@ class OpenApiIgnitionGui:
         ).grid(row=1, column=3, sticky="e", pady=(8, 0), padx=(8, 0))
 
         ttk.Label(options, text="Jython code.py").grid(
-            row=2, column=0, sticky="w", padx=(0, 8), pady=(8, 0)
+            row=3, column=0, sticky="w", padx=(0, 8), pady=(8, 0)
         )
         ttk.Entry(options, textvariable=self.jython_output_path).grid(
-            row=2, column=1, sticky="ew", pady=(8, 0)
+            row=3, column=1, sticky="ew", pady=(8, 0)
         )
         ttk.Button(options, text="Browse...", command=self.choose_jython_output).grid(
-            row=2, column=2, padx=(8, 0), pady=(8, 0)
+            row=3, column=2, padx=(8, 0), pady=(8, 0)
         )
 
         ttk.Label(options, text="Jython class").grid(
-            row=3, column=0, sticky="w", padx=(0, 8), pady=(8, 0)
+            row=4, column=0, sticky="w", padx=(0, 8), pady=(8, 0)
         )
         ttk.Entry(options, textvariable=self.jython_class, width=30).grid(
-            row=3, column=1, sticky="w", pady=(8, 0)
+            row=4, column=1, sticky="w", pady=(8, 0)
         )
 
         ttk.Label(options, text="Tag provider").grid(
-            row=3, column=2, sticky="e", pady=(8, 0)
+            row=4, column=2, sticky="e", pady=(8, 0)
         )
         ttk.Entry(options, textvariable=self.tag_provider, width=12).grid(
-            row=3, column=3, sticky="e", pady=(8, 0)
+            row=4, column=3, sticky="e", pady=(8, 0)
         )
 
         ttk.Label(options, text="Tag root").grid(
-            row=4, column=0, sticky="w", padx=(0, 8), pady=(8, 0)
+            row=5, column=0, sticky="w", padx=(0, 8), pady=(8, 0)
         )
         ttk.Entry(options, textvariable=self.tag_root).grid(
-            row=4, column=1, sticky="w", pady=(8, 0)
+            row=5, column=1, sticky="w", pady=(8, 0)
         )
 
         actions = ttk.Frame(container)
@@ -238,6 +246,7 @@ class OpenApiIgnitionGui:
                 prefix=self.prefix.get().strip(),
                 include_schemas=self.selected_schemas(),
                 indent=indent,
+                folder=self.udt_folder.get().strip(),
             )
             jython_output = None
             if self.jython_output_path.get().strip():
@@ -248,6 +257,7 @@ class OpenApiIgnitionGui:
                     tag_provider=self.tag_provider.get().strip() or "default",
                     tag_root=self.tag_root.get().strip(),
                     prefix=self.prefix.get().strip(),
+                    folder=self.udt_folder.get().strip(),
                 )
         except ConversionError as exc:
             messagebox.showerror("Conversion failed", str(exc))

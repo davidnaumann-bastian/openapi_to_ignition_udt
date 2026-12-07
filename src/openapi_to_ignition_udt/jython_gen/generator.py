@@ -8,6 +8,7 @@ from string import Template
 from typing import Any, Mapping
 
 from ..errors import ConversionError
+from ..udt_gen.generator import _normalize_folder
 
 
 def _snake_case(name: str) -> str:
@@ -17,7 +18,11 @@ def _snake_case(name: str) -> str:
     return value or "operation"
 
 
-def _schema_name(schema: Any, prefix: str = "") -> tuple[str | None, str | None]:
+def _schema_name(
+    schema: Any,
+    prefix: str = "",
+    folder: str = "OpenApi",
+) -> tuple[str | None, str | None]:
     if not isinstance(schema, Mapping):
         return None, None
     if "$ref" in schema:
@@ -25,10 +30,10 @@ def _schema_name(schema: Any, prefix: str = "") -> tuple[str | None, str | None]
         if isinstance(ref, str) and ref.startswith("#/"):
             name = ref.rsplit("/", 1)[-1]
             name = name.replace("~1", "/").replace("~0", "~")
-            return prefix + name, None
+            return f"{folder}/{prefix}{name}", None
     if schema.get("type") == "array":
         items = schema.get("items")
-        item_type, _ = _schema_name(items, prefix)
+        item_type, _ = _schema_name(items, prefix, folder)
         return None, item_type
     return None, None
 
@@ -119,6 +124,7 @@ def _generate_jython(
     tag_provider: str = "default",
     tag_root: str = "OpenApi",
     prefix: str = "",
+    folder: str = "OpenApi",
     template_root: Any = None,
 ) -> str:
     if not isinstance(document, Mapping):
@@ -132,6 +138,7 @@ def _generate_jython(
     if not isinstance(paths, Mapping):
         raise ConversionError("OpenAPI document has no paths object")
 
+    folder = _normalize_folder(folder)
     client_template, operation_template = _load_templates(template_root)
     operations: list[str] = []
     used_names: set[str] = set()
@@ -181,7 +188,7 @@ def _generate_jython(
             )
 
             response_schema = _success_response_schema(operation)
-            udt_type, item_type = _schema_name(response_schema, prefix)
+            udt_type, item_type = _schema_name(response_schema, prefix, folder)
             request_args = [repr(http_method.upper()), "path"]
             if http_method in {"post", "put", "patch"} and isinstance(
                 operation.get("requestBody"), Mapping
@@ -227,6 +234,7 @@ def generate_jython(
     tag_provider: str = "default",
     tag_root: str = "OpenApi",
     prefix: str = "",
+    folder: str = "OpenApi",
 ) -> str:
     return _generate_jython(
         document,
@@ -234,6 +242,7 @@ def generate_jython(
         tag_provider=tag_provider,
         tag_root=tag_root,
         prefix=prefix,
+        folder=folder,
     )
 
 
