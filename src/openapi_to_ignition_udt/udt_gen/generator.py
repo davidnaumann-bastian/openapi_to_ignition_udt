@@ -13,6 +13,8 @@ IGNITION_TYPES = {
     ("string", "date-time"): "DateTime",
     ("string", "binary"): "String",
     ("string", "byte"): "String",
+    ("integer", "int8"): "Int1",
+    ("integer", "int16"): "Int2",
     ("integer", None): "Int4",
     ("integer", "int32"): "Int4",
     ("integer", "int64"): "Int8",
@@ -111,7 +113,7 @@ def _default_value(schema: Mapping[str, Any]) -> Any:
     if schema_type == "boolean":
         return False
     if schema_type == "array":
-        return ""
+        return []
     return ""
 
 
@@ -169,35 +171,76 @@ def _schema_tag(
     resolved_type = schema.get("type")
     if resolved_type == "array":
         items = schema.get("items")
-        if isinstance(items, Mapping) and "$ref" in items:
+        if not isinstance(items, Mapping):
+            tag = _atomic_tag(name, schema)
+            tag["value"] = schema.get("default", "")
+            return tag
+        resolved_items = _merge_all_of(document, items)
+        item_is_object = (
+            resolved_items.get("type") == "object"
+            or isinstance(resolved_items.get("properties"), Mapping)
+            or isinstance(resolved_items.get("allOf"), list)
+        ) and "$ref" in items
+        if item_is_object:
             return {
                 "name": name,
-                "tagType": "AtomicTag",
-                "valueSource": "memory",
-                "dataType": "String",
-                "value": "",
-                "enabled": True,
+                "tagType": "Folder",
+                "tags": [],
                 "documentation": (
-                    "Array of $ref: "
+                    "Array of "
                     + str(items["$ref"])
-                    + " (JSON array stored as a string)"
+                    + " UDT instances"
                 ),
             }
+        if (
+            resolved_items.get("type") == "object"
+            or isinstance(resolved_items.get("properties"), Mapping)
+        ):
+            return {
+                "name": name,
+                "tagType": "Folder",
+                "tags": [],
+                "documentation": "Array of nested objects",
+            }
+        item_type = resolved_items.get("type")
+        item_format = resolved_items.get("format")
+        item_data_type = IGNITION_TYPES.get((item_type, item_format))
+        if item_data_type is not None:
+            array_schema = dict(schema)
+            array_schema["type"] = item_type
+            array_schema["format"] = item_format
+            tag = _atomic_tag(name, array_schema)
+            tag["dataType"] = item_data_type + "Array"
+            tag["value"] = schema.get("default", [])
+            return tag
         array_schema = dict(schema)
         array_schema["type"] = "array"
-        return _atomic_tag(name, array_schema)
+        tag = _atomic_tag(name, array_schema)
+        tag["value"] = schema.get("default", "")
+        return tag
 
     if resolved_type == "object" or isinstance(schema.get("properties"), Mapping):
         properties = schema.get("properties")
         if isinstance(properties, Mapping):
+            child_tags: list[dict[str, Any]] = []
+            for child_name, child_schema in properties.items():
+                if not isinstance(child_schema, Mapping):
+                    raise ConversionError(
+                        f"Schema property {name}.{child_name} must be an object"
+                    )
+                child_tags.append(
+                    _schema_tag(
+                        document,
+                        str(child_name),
+                        child_schema,
+                        prefix,
+                        folder,
+                    )
+                )
             return {
                 "name": name,
-                "tagType": "AtomicTag",
-                "valueSource": "memory",
-                "dataType": "String",
-                "value": "",
-                "enabled": True,
-                "documentation": "Nested object stored as JSON text",
+                "tagType": "Folder",
+                "tags": child_tags,
             }
     return _atomic_tag(name, schema)
 

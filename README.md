@@ -69,6 +69,8 @@ to choose another folder name for the generated definitions.
 |---|---|
 | `integer/int32` | `Int4` |
 | `integer/int64` | `Int8` |
+| `integer/int8` | `Int1` |
+| `integer/int16` | `Int2` |
 | `integer` | `Int4` |
 | `number/float` | `Float4` |
 | `number/double` | `Float8` |
@@ -76,10 +78,14 @@ to choose another folder name for the generated definitions.
 | `string/date-time` | `DateTime` |
 | Other strings | `String` |
 | `$ref` property | `UdtInstance` |
-| Array of primitives | `String` containing JSON text |
-| Nested object | `String` containing JSON text |
+| Array of `$ref` objects | `Folder` populated with indexed UDT instances |
+| Array of primitives | Matching Ignition array type, such as `StringArray` or `Int4Array` |
+| Inline nested object | Nested `Folder` with recursively mapped members |
 
-OpenAPI component schemas with object properties become `UdtType` definitions. Primitive properties become memory tags. Arrays of primitive values are stored as strings because static Ignition JSON tag definitions do not map naturally to OpenAPI arrays.
+OpenAPI component schemas with object properties become `UdtType` definitions.
+Primitive properties become memory tags. Arrays of referenced objects become
+folders of indexed UDT instances at runtime. Arrays of primitive values use
+Ignition's matching typed array tags.
 
 Import the generated JSON at the tag provider root from the Ignition Designer
 Tag Browser. Right-click the provider root, choose **Import/Export**, and select

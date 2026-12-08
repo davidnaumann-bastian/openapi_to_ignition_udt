@@ -29,6 +29,12 @@ class ${class_name}:
 	def _member_name(self, tag_path):
 		return tag_path.rstrip("/").rsplit("/", 1)[-1]
 
+	def _udt_definition_path(self, udt_type, member_path=""):
+		path = "[" + self.tag_provider + "]_types_/" + udt_type
+		if member_path:
+			path = path + "/" + member_path.strip("/")
+		return path
+
 	def _ensure_instance(self, tag_path, udt_type):
 		tag = {
 			"name": self._member_name(tag_path),
@@ -56,7 +62,9 @@ class ${class_name}:
 		except Exception:
 			return False
 
-	def _populate_object(self, base_path, value, tag_members=None):
+	def _populate_object(
+		self, base_path, value, tag_members=None, udt_type=None, member_path=""
+	):
 		if isinstance(value, dict):
 			for key in value:
 				if tag_members is not None and key not in tag_members:
@@ -69,11 +77,53 @@ class ${class_name}:
 					else None
 				)
 				if isinstance(child_value, dict) and isinstance(child_members, dict):
-					self._populate_object(child_path, child_value, child_members)
+					child_udt_type = child_members.get("__udt_type__", udt_type)
+					child_member_path = (
+						""
+						if child_udt_type != udt_type
+						else (member_path + "/" + str(key)).strip("/")
+					)
+					self._populate_object(
+						child_path,
+						child_value,
+						child_members,
+						child_udt_type,
+						child_member_path
+					)
 				elif isinstance(child_value, dict):
 					system.tag.write(child_path, system.util.jsonEncode(child_value))
+				elif (
+					isinstance(child_value, list)
+					and isinstance(child_members, dict)
+					and child_members.get("__item_udt_type__")
+				):
+					items = []
+					for index in range(len(child_value)):
+						items.append({
+							"name": "Item" + str(index),
+							"tagType": "UdtInstance",
+							"typeId": child_members["__item_udt_type__"]
+						})
+					folder = {
+						"name": str(key),
+						"tagType": "Folder",
+						"tags": items
+					}
+					definition_path = self._udt_definition_path(
+						udt_type, member_path
+					)
+					system.tag.configure(definition_path, [folder], "o")
+					for index in range(len(child_value)):
+						item_path = child_path + "/Item" + str(index)
+						self._populate_object(
+							item_path,
+							child_value[index],
+							child_members.get("__item_members__"),
+							child_members["__item_udt_type__"],
+							""
+						)
 				elif isinstance(child_value, list):
-					system.tag.write(child_path, system.util.jsonEncode(child_value))
+					system.tag.write(child_path, child_value)
 				else:
 					system.tag.write(child_path, child_value)
 
@@ -86,15 +136,21 @@ class ${class_name}:
 		instance_path = tag_path or self._default_tag_path(tag_name)
 		if isinstance(payload, list):
 			if item_udt_type:
+				items = []
+				for index in range(len(payload)):
+					items.append({
+						"name": "Item" + str(index),
+						"tagType": "UdtInstance",
+						"typeId": item_udt_type
+					})
 				folder = {
 					"name": self._member_name(instance_path),
 					"tagType": "Folder",
-					"tags": []
+					"tags": items
 				}
 				system.tag.configure(self._parent_path(instance_path), [folder], "m")
 				for index in range(len(payload)):
-					item_path = instance_path + "/" + str(index)
-					self._ensure_instance(item_path, item_udt_type)
+					item_path = instance_path + "/Item" + str(index)
 					self._populate_object(item_path, payload[index], tag_members)
 			else:
 				tag = {
@@ -110,7 +166,9 @@ class ${class_name}:
 		if isinstance(payload, dict):
 			if udt_type:
 				self._ensure_instance(instance_path, udt_type)
-			self._populate_object(instance_path, payload, tag_members)
+			self._populate_object(
+				instance_path, payload, tag_members, udt_type
+			)
 			return True
 		tag = {
 			"name": self._member_name(instance_path),

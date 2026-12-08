@@ -41,15 +41,17 @@ def _schema_name(
 def _tag_members(
     document: Mapping[str, Any],
     schema: Any,
-) -> dict[str, dict[str, Any] | None]:
+    prefix: str = "",
+    folder: str = "OpenApi",
+) -> dict[str, Any]:
     if not isinstance(schema, Mapping):
         return {}
     resolved = _resolved_schema(document, schema)
-    members: dict[str, dict[str, Any] | None] = {}
+    members: dict[str, Any] = {}
     all_of = resolved.get("allOf")
     if isinstance(all_of, list):
         for part in all_of:
-            members.update(_tag_members(document, part))
+            members.update(_tag_members(document, part, prefix, folder))
     properties = resolved.get("properties")
     if isinstance(properties, Mapping):
         for name, property_schema in properties.items():
@@ -63,7 +65,45 @@ def _tag_members(
                 "number",
                 "boolean",
             } and resolved_property.get("enum") is None:
-                members[str(name)] = _tag_members(document, property_schema)
+                child_members = _tag_members(
+                    document, property_schema, prefix, folder
+                )
+                child_ref = property_schema.get("$ref")
+                if isinstance(child_ref, str):
+                    child_name = child_ref.rsplit("/", 1)[-1]
+                    child_name = child_name.replace("~1", "/").replace("~0", "~")
+                    child_members["__udt_type__"] = (
+                        f"{folder}/{prefix}{child_name}"
+                    )
+                members[str(name)] = child_members
+            elif resolved_property.get("type") == "array":
+                items = resolved_property.get("items")
+                item_type, _ = _schema_name(items, prefix, folder)
+                resolved_items = (
+                    _resolved_schema(document, items)
+                    if isinstance(items, Mapping)
+                    else {}
+                )
+                item_is_object = (
+                    resolved_items.get("type") == "object"
+                    or isinstance(resolved_items.get("properties"), Mapping)
+                ) and resolved_items.get("enum") is None
+                if item_type and item_is_object:
+                    members[str(name)] = {
+                        "__item_udt_type__": item_type,
+                        "__item_members__": _tag_members(
+                            document, items, prefix, folder
+                        ),
+                    }
+                else:
+                    members[str(name)] = None
+            elif (
+                resolved_property.get("type") == "object"
+                or isinstance(resolved_property.get("properties"), Mapping)
+            ):
+                members[str(name)] = _tag_members(
+                    document, property_schema, prefix, folder
+                )
             else:
                 members[str(name)] = None
     return members
@@ -72,13 +112,17 @@ def _tag_members(
 def _response_tag_members(
     document: Mapping[str, Any],
     response_schema: Mapping[str, Any] | None,
-) -> dict[str, dict[str, Any] | None] | None:
+    prefix: str = "",
+    folder: str = "OpenApi",
+) -> dict[str, Any] | None:
     if not isinstance(response_schema, Mapping):
         return None
     if "$ref" in response_schema:
-        return _tag_members(document, response_schema)
+        return _tag_members(document, response_schema, prefix, folder)
     if response_schema.get("type") == "array":
-        return _tag_members(document, response_schema.get("items"))
+        return _tag_members(
+            document, response_schema.get("items"), prefix, folder
+        )
     return None
 
 
@@ -429,7 +473,9 @@ def _generate_jython(
 
         response_schema = _success_response_schema(operation)
         udt_type, item_type = _schema_name(response_schema, prefix, folder)
-        tag_members = _response_tag_members(document, response_schema)
+        tag_members = _response_tag_members(
+            document, response_schema, prefix, folder
+        )
         request_args = [repr(http_method.upper()), "path"]
         if spec["has_body"]:
             request_args.append("body")

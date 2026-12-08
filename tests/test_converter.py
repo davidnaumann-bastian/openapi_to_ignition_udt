@@ -74,7 +74,8 @@ def test_convert_openapi_maps_types(openapi_document):
     assert tags["weight"]["dataType"] == "Float8"
     assert tags["owner"]["tagType"] == "UdtInstance"
     assert tags["owner"]["typeId"] == "OpenApi/Owner"
-    assert tags["aliases"]["dataType"] == "String"
+    assert tags["aliases"]["dataType"] == "StringArray"
+    assert tags["aliases"]["value"] == []
     assert len(result["tags"]) == 1
 
 
@@ -140,6 +141,137 @@ def test_enum_reference_becomes_atomic_tag():
     assert status["tagType"] == "AtomicTag"
     assert status["dataType"] == "String"
     assert "Ready" in status["documentation"]
+
+
+def test_nested_objects_and_object_arrays_keep_udt_structure():
+    document = {
+        "openapi": "3.0.0",
+        "components": {
+            "schemas": {
+                "Check": {
+                    "type": "object",
+                    "properties": {"name": {"type": "string"}},
+                },
+                "Health": {
+                    "type": "object",
+                    "properties": {
+                        "checks": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/components/schemas/Check"
+                            },
+                        },
+                        "details": {
+                            "type": "object",
+                            "properties": {
+                                "enabled": {"type": "boolean"},
+                            },
+                        },
+                    },
+                },
+            },
+        },
+    }
+
+    result = convert_openapi(document)
+    udts = result["tags"][0]["tags"][0]["tags"]
+    health = next(tag for tag in udts if tag["name"] == "Health")
+    members = {tag["name"]: tag for tag in health["tags"]}
+
+    assert members["checks"]["tagType"] == "Folder"
+    assert members["checks"]["tags"] == []
+    assert "Check" in members["checks"]["documentation"]
+    assert members["details"]["tagType"] == "Folder"
+    assert members["details"]["tags"][0]["name"] == "enabled"
+    assert members["details"]["tags"][0]["dataType"] == "Boolean"
+
+
+@pytest.mark.parametrize(
+    ("item_schema", "expected_type"),
+    [
+        ({"type": "integer"}, "Int4Array"),
+        ({"type": "integer", "format": "int8"}, "Int1Array"),
+        ({"type": "integer", "format": "int16"}, "Int2Array"),
+        ({"type": "integer", "format": "int32"}, "Int4Array"),
+        ({"type": "integer", "format": "int64"}, "Int8Array"),
+        ({"type": "number"}, "Float8Array"),
+        ({"type": "number", "format": "float"}, "Float4Array"),
+        ({"type": "number", "format": "double"}, "Float8Array"),
+        ({"type": "boolean"}, "BooleanArray"),
+        ({"type": "string"}, "StringArray"),
+        ({"type": "string", "format": "date-time"}, "DateTimeArray"),
+    ],
+)
+def test_primitive_arrays_use_ignition_array_types(item_schema, expected_type):
+    document = {
+        "components": {
+            "schemas": {
+                "Values": {
+                    "type": "object",
+                    "properties": {
+                        "items": {
+                            "type": "array",
+                            "items": item_schema,
+                        }
+                    },
+                }
+            }
+        }
+    }
+
+    result = convert_openapi(document)
+    values = result["tags"][0]["tags"][0]["tags"][0]
+
+    assert values["tags"][0]["dataType"] == expected_type
+    assert values["tags"][0]["value"] == []
+
+
+def test_generated_jython_populates_nested_udt_arrays():
+    document = {
+        "components": {
+            "schemas": {
+                "Check": {
+                    "type": "object",
+                    "properties": {"name": {"type": "string"}},
+                },
+                "Health": {
+                    "type": "object",
+                    "properties": {
+                        "checks": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/components/schemas/Check"
+                            },
+                        },
+                    },
+                },
+            },
+        },
+        "paths": {
+            "/health": {
+                "get": {
+                    "operationId": "GetHealth",
+                    "responses": {
+                        "200": {
+                            "content": {
+                                "application/json": {
+                                    "schema": {
+                                        "$ref": "#/components/schemas/Health"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                },
+            },
+        },
+    }
+
+    source = generate_jython(document)
+
+    compile(source, "generated_code.py", "exec")
+    assert "'__item_udt_type__': 'OpenApi/Check'" in source
+    assert 'child_members["__item_udt_type__"]' in source
 
 
 def test_cli_writes_output(tmp_path, openapi_document):
@@ -266,7 +398,23 @@ def test_generated_project_runs_every_http_operation(tmp_path, monkeypatch):
             "schemas": {
                 "Pet": {
                     "type": "object",
-                    "properties": {"name": {"type": "string"}},
+                    "properties": {
+                        "name": {"type": "string"},
+                        "aliases": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                        },
+                        "checks": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/components/schemas/HealthCheck"
+                            },
+                        },
+                    },
+                },
+                "HealthCheck": {
+                    "type": "object",
+                    "properties": {"status": {"type": "string"}},
                 }
             }
         },
@@ -334,7 +482,11 @@ def test_generated_project_runs_every_http_operation(tmp_path, monkeypatch):
     tag_module = types.ModuleType("system.tag")
     util_module = types.ModuleType("system.util")
     response = Mock()
-    response.text = '{"name": "live", "type": "undeclared"}'
+    response.text = (
+        '{"name": "live", "aliases": ["primary"], '
+        '"checks": [{"status": "healthy"}], '
+        '"type": "undeclared"}'
+    )
     response.getStatusCode.return_value = 200
     transport = Mock()
     transport.get.return_value = response
@@ -388,6 +540,23 @@ def test_generated_project_runs_every_http_operation(tmp_path, monkeypatch):
     tag_module.readBlocking.assert_called()
     assert all(
         not str(call.args[0]).endswith("/type")
+        for call in tag_module.write.call_args_list
+    )
+    assert any(
+        call.args[0] == "[default]_types_/OpenApi/Pet"
+        and call.args[1][0].get("name") == "checks"
+        and call.args[1][0]["tags"][0].get("name") == "Item0"
+        and call.args[1][0]["tags"][0].get("typeId") == "OpenApi/HealthCheck"
+        and call.args[2] == "o"
+        for call in tag_module.configure.call_args_list
+    )
+    assert any(
+        call.args[0].endswith("/checks/Item0/status")
+        and call.args[1] == "healthy"
+        for call in tag_module.write.call_args_list
+    )
+    assert any(
+        call.args[0].endswith("/aliases") and call.args[1] == ["primary"]
         for call in tag_module.write.call_args_list
     )
 
