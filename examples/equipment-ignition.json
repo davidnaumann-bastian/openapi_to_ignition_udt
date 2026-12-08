@@ -1,896 +1,908 @@
 {
   "tags": [
     {
-      "name": "CancellationDetails",
-      "tagType": "UdtType",
+      "name": "_types_",
+      "tagType": "Folder",
       "tags": [
         {
-          "name": "taskIds",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        }
-      ]
-    },
-    {
-      "name": "EligibleLoad",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "loadExternId",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        },
-        {
-          "name": "blockingCount",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int4",
-          "value": 0,
-          "enabled": true
-        },
-        {
-          "name": "level",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int4",
-          "value": 0,
-          "enabled": true
-        }
-      ]
-    },
-    {
-      "name": "EntryErrorDetails",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "failureReasons",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true,
-          "documentation": "Array of $ref: #/components/schemas/EntryFailureReason (JSON array stored as a string)"
-        }
-      ]
-    },
-    {
-      "name": "EntryFailureReason",
-      "tagType": "UdtType",
-      "tags": []
-    },
-    {
-      "name": "EntryResult",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "entryIdentifier",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        }
-      ]
-    },
-    {
-      "name": "ExecutionType",
-      "tagType": "UdtType",
-      "tags": []
-    },
-    {
-      "name": "HttpValidationProblemDetails",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "type",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        },
-        {
-          "name": "title",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        },
-        {
-          "name": "status",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int4",
-          "value": 0,
-          "enabled": true
-        },
-        {
-          "name": "detail",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        },
-        {
-          "name": "instance",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        },
-        {
-          "name": "errors",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        }
-      ]
-    },
-    {
-      "name": "InventoryAttributes",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "inventoryRule",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true,
-          "documentation": "Allowed values: None, Level, BalanceLevels"
-        },
-        {
-          "name": "inventoryCode",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        },
-        {
-          "name": "locationRule",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true,
-          "documentation": "Allowed values: None, Same, PreferSame"
-        },
-        {
-          "name": "locationCode",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        },
-        {
-          "name": "velocity",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int4",
-          "value": 0,
-          "enabled": true
-        },
-        {
-          "name": "coLocationCode",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        },
-        {
-          "name": "sortationCode",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        },
-        {
-          "name": "inventoryCodeType",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        }
-      ]
-    },
-    {
-      "name": "InventoryRule",
-      "tagType": "UdtType",
-      "tags": []
-    },
-    {
-      "name": "LoadDetails",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "loadType",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int4",
-          "value": 0,
-          "enabled": true
-        },
-        {
-          "name": "heightInMm",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int4",
-          "value": 0,
-          "enabled": true
-        },
-        {
-          "name": "weightInG",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Float8",
-          "value": 0.0,
-          "enabled": true
-        },
-        {
-          "name": "inventoryAttributes",
-          "tagType": "UdtInstance",
-          "typeId": "InventoryAttributes",
-          "enabled": true
-        }
-      ]
-    },
-    {
-      "name": "LoadIdentifier",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "id",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int8",
-          "value": 0,
-          "enabled": true
-        },
-        {
-          "name": "externId",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        }
-      ]
-    },
-    {
-      "name": "LoadSelectionRequest",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "loadExternIds",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        }
-      ]
-    },
-    {
-      "name": "LoadSequence",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "externId",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        },
-        {
-          "name": "sequence",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int4",
-          "value": 0,
-          "enabled": true
-        }
-      ]
-    },
-    {
-      "name": "LoadTransferRequest",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "mission",
-          "tagType": "UdtInstance",
-          "typeId": "MissionAttributes",
-          "enabled": true
-        },
-        {
-          "name": "loadExternId",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        },
-        {
-          "name": "loadType",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int4",
-          "value": 0,
-          "enabled": true
-        },
-        {
-          "name": "loadHeightInMm",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int4",
-          "value": 0,
-          "enabled": true
-        },
-        {
-          "name": "loadWeightInG",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Float8",
-          "value": 0.0,
-          "enabled": true
-        },
-        {
-          "name": "sourceId",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        },
-        {
-          "name": "destinationId",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        }
-      ]
-    },
-    {
-      "name": "LocationDetails",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "id",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int8",
-          "value": 0,
-          "enabled": true
-        },
-        {
-          "name": "externId",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        },
-        {
-          "name": "level",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int4",
-          "value": 0,
-          "enabled": true
-        }
-      ]
-    },
-    {
-      "name": "LocationRule",
-      "tagType": "UdtType",
-      "tags": []
-    },
-    {
-      "name": "MissionAttributes",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "externId",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        },
-        {
-          "name": "priority",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int4",
-          "value": 0,
-          "enabled": true
-        }
-      ]
-    },
-    {
-      "name": "MissionDetails",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "id",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int8",
-          "value": 0,
-          "enabled": true
-        },
-        {
-          "name": "externId",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        },
-        {
-          "name": "type",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true,
-          "documentation": "Allowed values: Unknown, Storage, Retrieval, System"
-        },
-        {
-          "name": "tasks",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true,
-          "documentation": "Array of $ref: #/components/schemas/MissionTask (JSON array stored as a string)"
-        }
-      ]
-    },
-    {
-      "name": "MissionIdentifier",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "id",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int8",
-          "value": 0,
-          "enabled": true
-        },
-        {
-          "name": "externId",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        }
-      ]
-    },
-    {
-      "name": "MissionTask",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "taskId",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int4",
-          "value": 0,
-          "enabled": true
-        },
-        {
-          "name": "faulted",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Boolean",
-          "value": false,
-          "enabled": true
-        },
-        {
-          "name": "cancelled",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Boolean",
-          "value": false,
-          "enabled": true
-        },
-        {
-          "name": "loadId",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int8",
-          "value": 0,
-          "enabled": true
-        },
-        {
-          "name": "loadExternId",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        },
-        {
-          "name": "sourceLocationId",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int8",
-          "value": 0,
-          "enabled": true
-        },
-        {
-          "name": "destinationLocationId",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int8",
-          "value": 0,
-          "enabled": true
-        }
-      ]
-    },
-    {
-      "name": "MovuHealth",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "apiStatus",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true,
-          "documentation": "Allowed values: Unhealthy, Degraded, Healthy"
-        },
-        {
-          "name": "healthChecks",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true,
-          "documentation": "Array of $ref: #/components/schemas/MovuHealthCheck (JSON array stored as a string)"
-        }
-      ]
-    },
-    {
-      "name": "MovuHealthCheck",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "name",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        },
-        {
-          "name": "status",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true,
-          "documentation": "Allowed values: Unhealthy, Degraded, Healthy"
-        }
-      ]
-    },
-    {
-      "name": "MovuHealthStatus",
-      "tagType": "UdtType",
-      "tags": []
-    },
-    {
-      "name": "MovuTaskState",
-      "tagType": "UdtType",
-      "tags": []
-    },
-    {
-      "name": "ProblemDetails",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "type",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        },
-        {
-          "name": "title",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        },
-        {
-          "name": "status",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int4",
-          "value": 0,
-          "enabled": true
-        },
-        {
-          "name": "detail",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        },
-        {
-          "name": "instance",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        }
-      ]
-    },
-    {
-      "name": "RequestedLoad",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "externId",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        },
-        {
-          "name": "loadType",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int4",
-          "value": 0,
-          "enabled": true
-        },
-        {
-          "name": "heightInMm",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int4",
-          "value": 0,
-          "enabled": true
-        },
-        {
-          "name": "weightInG",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Float8",
-          "value": 0.0,
-          "enabled": true
-        },
-        {
-          "name": "inventoryAttributes",
-          "tagType": "UdtInstance",
-          "typeId": "InventoryAttributes",
-          "enabled": true
-        }
-      ]
-    },
-    {
-      "name": "RetrievalRequest",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "mission",
-          "tagType": "UdtInstance",
-          "typeId": "MissionAttributes",
-          "enabled": true
-        },
-        {
-          "name": "retrievalType",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true,
-          "documentation": "Allowed values: Retrieval, Forecast, ReWarehouse"
-        },
-        {
-          "name": "loads",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true,
-          "documentation": "Array of $ref: #/components/schemas/LoadSequence (JSON array stored as a string)"
-        },
-        {
-          "name": "destinations",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        }
-      ]
-    },
-    {
-      "name": "RetrievalType",
-      "tagType": "UdtType",
-      "tags": []
-    },
-    {
-      "name": "StoreEntrySelectionRequest",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "requestedLoad",
-          "tagType": "UdtInstance",
-          "typeId": "RequestedLoad",
-          "enabled": true
-        },
-        {
-          "name": "areaName",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        }
-      ]
-    },
-    {
-      "name": "StoreLoadRequest",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "mission",
-          "tagType": "UdtInstance",
-          "typeId": "MissionAttributes",
-          "enabled": true
-        },
-        {
-          "name": "requestedLoad",
-          "tagType": "UdtInstance",
-          "typeId": "RequestedLoad",
-          "enabled": true
-        },
-        {
-          "name": "sourceId",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        }
-      ]
-    },
-    {
-      "name": "TaskDetails",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "id",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int4",
-          "value": 0,
-          "enabled": true
-        },
-        {
-          "name": "state",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true,
-          "documentation": "Allowed values: Unknown, Pending, Executing, Retrieved, Completed"
-        },
-        {
-          "name": "sequenceId",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int4",
-          "value": 0,
-          "enabled": true
-        },
-        {
-          "name": "faulted",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Boolean",
-          "value": false,
-          "enabled": true
-        },
-        {
-          "name": "cancelled",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Boolean",
-          "value": false,
-          "enabled": true
-        },
-        {
-          "name": "load",
-          "tagType": "UdtInstance",
-          "typeId": "TaskLoad",
-          "enabled": true
-        },
-        {
-          "name": "source",
-          "tagType": "UdtInstance",
-          "typeId": "LocationDetails",
-          "enabled": true
-        },
-        {
-          "name": "destination",
-          "tagType": "UdtInstance",
-          "typeId": "LocationDetails",
-          "enabled": true
-        }
-      ]
-    },
-    {
-      "name": "TaskLoad",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "id",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int8",
-          "value": 0,
-          "enabled": true
-        },
-        {
-          "name": "externId",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        }
-      ]
-    },
-    {
-      "name": "TransferEntrySelectionRequest",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "areaName",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        },
-        {
-          "name": "destinationId",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
+          "name": "OpenApi",
+          "tagType": "Folder",
+          "tags": [
+            {
+              "name": "CancellationDetails",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "taskIds",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "EligibleLoad",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "loadExternId",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "blockingCount",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int4",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "level",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int4",
+                  "value": 0,
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "EntryErrorDetails",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "failureReasons",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true,
+                  "documentation": "Array of $ref: #/components/schemas/EntryFailureReason (JSON array stored as a string)"
+                }
+              ]
+            },
+            {
+              "name": "EntryFailureReason",
+              "tagType": "UdtType",
+              "tags": []
+            },
+            {
+              "name": "EntryResult",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "entryIdentifier",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "ExecutionType",
+              "tagType": "UdtType",
+              "tags": []
+            },
+            {
+              "name": "HttpValidationProblemDetails",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "type",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "title",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "status",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int4",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "detail",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "instance",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "errors",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "InventoryAttributes",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "inventoryRule",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true,
+                  "documentation": "Allowed values: None, Level, BalanceLevels"
+                },
+                {
+                  "name": "inventoryCode",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "locationRule",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true,
+                  "documentation": "Allowed values: None, Same, PreferSame"
+                },
+                {
+                  "name": "locationCode",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "velocity",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int4",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "coLocationCode",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "sortationCode",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "inventoryCodeType",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "InventoryRule",
+              "tagType": "UdtType",
+              "tags": []
+            },
+            {
+              "name": "LoadDetails",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "loadType",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int4",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "heightInMm",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int4",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "weightInG",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Float8",
+                  "value": 0.0,
+                  "enabled": true
+                },
+                {
+                  "name": "inventoryAttributes",
+                  "tagType": "UdtInstance",
+                  "typeId": "OpenApi/InventoryAttributes",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "LoadIdentifier",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "id",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int8",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "externId",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "LoadSelectionRequest",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "loadExternIds",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "LoadSequence",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "externId",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "sequence",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int4",
+                  "value": 0,
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "LoadTransferRequest",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "mission",
+                  "tagType": "UdtInstance",
+                  "typeId": "OpenApi/MissionAttributes",
+                  "enabled": true
+                },
+                {
+                  "name": "loadExternId",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "loadType",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int4",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "loadHeightInMm",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int4",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "loadWeightInG",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Float8",
+                  "value": 0.0,
+                  "enabled": true
+                },
+                {
+                  "name": "sourceId",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "destinationId",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "LocationDetails",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "id",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int8",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "externId",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "level",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int4",
+                  "value": 0,
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "LocationRule",
+              "tagType": "UdtType",
+              "tags": []
+            },
+            {
+              "name": "MissionAttributes",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "externId",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "priority",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int4",
+                  "value": 0,
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "MissionDetails",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "id",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int8",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "externId",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "type",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true,
+                  "documentation": "Allowed values: Unknown, Storage, Retrieval, System"
+                },
+                {
+                  "name": "tasks",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true,
+                  "documentation": "Array of $ref: #/components/schemas/MissionTask (JSON array stored as a string)"
+                }
+              ]
+            },
+            {
+              "name": "MissionIdentifier",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "id",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int8",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "externId",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "MissionTask",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "taskId",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int4",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "faulted",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Boolean",
+                  "value": false,
+                  "enabled": true
+                },
+                {
+                  "name": "cancelled",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Boolean",
+                  "value": false,
+                  "enabled": true
+                },
+                {
+                  "name": "loadId",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int8",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "loadExternId",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "sourceLocationId",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int8",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "destinationLocationId",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int8",
+                  "value": 0,
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "MovuHealth",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "apiStatus",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true,
+                  "documentation": "Allowed values: Unhealthy, Degraded, Healthy"
+                },
+                {
+                  "name": "healthChecks",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true,
+                  "documentation": "Array of $ref: #/components/schemas/MovuHealthCheck (JSON array stored as a string)"
+                }
+              ]
+            },
+            {
+              "name": "MovuHealthCheck",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "name",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "status",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true,
+                  "documentation": "Allowed values: Unhealthy, Degraded, Healthy"
+                }
+              ]
+            },
+            {
+              "name": "MovuHealthStatus",
+              "tagType": "UdtType",
+              "tags": []
+            },
+            {
+              "name": "MovuTaskState",
+              "tagType": "UdtType",
+              "tags": []
+            },
+            {
+              "name": "ProblemDetails",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "type",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "title",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "status",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int4",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "detail",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "instance",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "RequestedLoad",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "externId",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "loadType",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int4",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "heightInMm",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int4",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "weightInG",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Float8",
+                  "value": 0.0,
+                  "enabled": true
+                },
+                {
+                  "name": "inventoryAttributes",
+                  "tagType": "UdtInstance",
+                  "typeId": "OpenApi/InventoryAttributes",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "RetrievalRequest",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "mission",
+                  "tagType": "UdtInstance",
+                  "typeId": "OpenApi/MissionAttributes",
+                  "enabled": true
+                },
+                {
+                  "name": "retrievalType",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true,
+                  "documentation": "Allowed values: Retrieval, Forecast, ReWarehouse"
+                },
+                {
+                  "name": "loads",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true,
+                  "documentation": "Array of $ref: #/components/schemas/LoadSequence (JSON array stored as a string)"
+                },
+                {
+                  "name": "destinations",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "RetrievalType",
+              "tagType": "UdtType",
+              "tags": []
+            },
+            {
+              "name": "StoreEntrySelectionRequest",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "requestedLoad",
+                  "tagType": "UdtInstance",
+                  "typeId": "OpenApi/RequestedLoad",
+                  "enabled": true
+                },
+                {
+                  "name": "areaName",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "StoreLoadRequest",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "mission",
+                  "tagType": "UdtInstance",
+                  "typeId": "OpenApi/MissionAttributes",
+                  "enabled": true
+                },
+                {
+                  "name": "requestedLoad",
+                  "tagType": "UdtInstance",
+                  "typeId": "OpenApi/RequestedLoad",
+                  "enabled": true
+                },
+                {
+                  "name": "sourceId",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "TaskDetails",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "id",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int4",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "state",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true,
+                  "documentation": "Allowed values: Unknown, Pending, Executing, Retrieved, Completed"
+                },
+                {
+                  "name": "sequenceId",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int4",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "faulted",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Boolean",
+                  "value": false,
+                  "enabled": true
+                },
+                {
+                  "name": "cancelled",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Boolean",
+                  "value": false,
+                  "enabled": true
+                },
+                {
+                  "name": "load",
+                  "tagType": "UdtInstance",
+                  "typeId": "OpenApi/TaskLoad",
+                  "enabled": true
+                },
+                {
+                  "name": "source",
+                  "tagType": "UdtInstance",
+                  "typeId": "OpenApi/LocationDetails",
+                  "enabled": true
+                },
+                {
+                  "name": "destination",
+                  "tagType": "UdtInstance",
+                  "typeId": "OpenApi/LocationDetails",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "TaskLoad",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "id",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int8",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "externId",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "name": "TransferEntrySelectionRequest",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "areaName",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "destinationId",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ]
+            }
+          ]
         }
       ]
     }

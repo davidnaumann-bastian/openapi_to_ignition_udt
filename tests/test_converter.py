@@ -1,5 +1,9 @@
 import json
+import sys
+import types
 from importlib.resources import files
+from unittest.mock import Mock
+from zipfile import ZipFile
 
 import pytest
 
@@ -12,6 +16,7 @@ from openapi_to_ignition_udt import (
 from openapi_to_ignition_udt.cli import main
 from openapi_to_ignition_udt.jython_gen import (
     generate_jython as library_generate_jython,
+    generate_jython_project_file,
 )
 from openapi_to_ignition_udt.udt_gen import (
     convert_openapi as library_convert_openapi,
@@ -53,7 +58,13 @@ def openapi_document():
 def test_convert_openapi_maps_types(openapi_document):
     result = convert_openapi(openapi_document)
 
-    pet = result["tags"][0]
+    types_root = result["tags"][0]
+    assert types_root["name"] == "_types_"
+    assert types_root["tagType"] == "Folder"
+    folder = types_root["tags"][0]
+    assert folder["name"] == "OpenApi"
+    assert folder["tagType"] == "Folder"
+    pet = folder["tags"][0]
     assert pet["name"] == "Pet"
     assert pet["tagType"] == "UdtType"
     tags = {tag["name"]: tag for tag in pet["tags"]}
@@ -62,8 +73,9 @@ def test_convert_openapi_maps_types(openapi_document):
     assert tags["active"]["value"] is True
     assert tags["weight"]["dataType"] == "Float8"
     assert tags["owner"]["tagType"] == "UdtInstance"
-    assert tags["owner"]["typeId"] == "Owner"
+    assert tags["owner"]["typeId"] == "OpenApi/Owner"
     assert tags["aliases"]["dataType"] == "String"
+    assert len(result["tags"]) == 1
 
 
 def test_generator_library_exports_match_package_api(openapi_document):
@@ -76,8 +88,20 @@ def test_prefix_and_schema_filter(openapi_document):
         openapi_document,
         prefix="API_",
         include_schemas=["Owner"],
+        folder="Equipment",
     )
-    assert [tag["name"] for tag in result["tags"]] == ["API_Owner"]
+    assert result["tags"][0]["tags"][0]["name"] == "Equipment"
+    assert [
+        tag["name"] for tag in result["tags"][0]["tags"][0]["tags"]
+    ] == ["API_Owner"]
+    assert len(result["tags"]) == 1
+
+
+def test_udt_folder_must_be_single_nonempty_name(openapi_document):
+    with pytest.raises(ConversionError, match="cannot be empty"):
+        convert_openapi(openapi_document, folder=" / ")
+    with pytest.raises(ConversionError, match="cannot contain"):
+        convert_openapi(openapi_document, folder="OpenApi/Equipment")
 
 
 def test_unknown_schema_error(openapi_document):
@@ -110,7 +134,8 @@ def test_enum_reference_becomes_atomic_tag():
     }
 
     result = convert_openapi(document)
-    machine = next(tag for tag in result["tags"] if tag["name"] == "Machine")
+    udts = result["tags"][0]["tags"][0]["tags"]
+    machine = next(tag for tag in udts if tag["name"] == "Machine")
     status = machine["tags"][0]
     assert status["tagType"] == "AtomicTag"
     assert status["dataType"] == "String"
@@ -122,9 +147,21 @@ def test_cli_writes_output(tmp_path, openapi_document):
     output_file = tmp_path / "udts.json"
     input_file.write_text(json.dumps(openapi_document), encoding="utf-8")
 
-    assert main(["--prefix", "API_", "-o", str(output_file), str(input_file)]) == 0
+    assert main(
+        [
+            "--prefix",
+            "API_",
+            "--udt-folder",
+            "Equipment",
+            "-o",
+            str(output_file),
+            str(input_file),
+        ]
+    ) == 0
     result = json.loads(output_file.read_text(encoding="utf-8"))
-    assert result["tags"][0]["name"] == "API_Pet"
+    assert result["tags"][0]["tags"][0]["name"] == "Equipment"
+    assert result["tags"][0]["tags"][0]["tags"][0]["name"] == "API_Pet"
+    assert len(result["tags"]) == 1
 
 
 def test_generate_jython_populates_udt_instances():
@@ -178,7 +215,7 @@ def test_generate_jython_populates_udt_instances():
     compile(source, "generated_code.py", "exec")
     assert "import system.tag" in source
     assert "def get_pet(self, petId, tag_path=None):" in source
-    assert "udt_type='Pet'" in source
+    assert "udt_type='OpenApi/Pet'" in source
     assert "_ensure_instance(instance_path, udt_type)" in source
 
 
@@ -221,6 +258,138 @@ def test_generate_jython_uses_packaged_templates(tmp_path, monkeypatch):
     assert "tag_root='root/$value'" in source
     assert "path.replace('{id}', str(id))" in source
     assert "self._request('POST', path, body," in source
+
+
+def test_generated_project_runs_every_http_operation(tmp_path, monkeypatch):
+    document = {
+        "components": {
+            "schemas": {
+                "Pet": {
+                    "type": "object",
+                    "properties": {"name": {"type": "string"}},
+                }
+            }
+        },
+        "paths": {
+            "/pets/{petId}": {
+                "get": {
+                    "operationId": "GetPet",
+                    "parameters": [
+                        {"name": "petId", "in": "path", "required": True}
+                    ],
+                    "responses": {
+                        "200": {
+                            "content": {
+                                "application/json": {
+                                    "schema": {
+                                        "$ref": "#/components/schemas/Pet"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                },
+                "delete": {"operationId": "DeletePet"},
+            },
+            "/pets": {
+                "post": {
+                    "operationId": "CreatePet",
+                    "requestBody": {"content": {}},
+                }
+            },
+        },
+    }
+    input_file = tmp_path / "openapi.json"
+    input_file.write_text(json.dumps(document), encoding="utf-8")
+    archive_path = generate_jython_project_file(
+        input_file,
+        tmp_path / "dist" / "PandG_2026-12-07_1651",
+        project_name="PandG",
+        class_name="MovuApiClient",
+        namespace="movu",
+        base_url="http://api.example.test",
+    )
+
+    assert archive_path.suffix == ".zip"
+    with ZipFile(archive_path) as archive:
+        names = set(archive.namelist())
+        assert "project.json" in names
+        assert "ignition_udts.json" in names
+        client_path = "ignition/script-python/movu/movu_api_client/code.py"
+        test_path = (
+            "ignition/script-python/movu/tests/_test_movu_api_client/code.py"
+        )
+        runner_path = "ignition/script-python/movu/tests/run_tests/code.py"
+        assert {client_path, test_path, runner_path} <= names
+        client_source = archive.read(client_path).decode("utf-8")
+        test_source = archive.read(test_path).decode("utf-8")
+        runner_source = archive.read(runner_path).decode("utf-8")
+        assert "RecordingHttpClient" not in test_source
+        assert "base_url='http://api.example.test'" in test_source
+        assert "def test_api_smoke(self):" in test_source
+        assert "def test_tag_population_smoke(self):" in test_source
+
+    system_module = types.ModuleType("system")
+    net_module = types.ModuleType("system.net")
+    tag_module = types.ModuleType("system.tag")
+    util_module = types.ModuleType("system.util")
+    response = Mock()
+    response.text = '{"name": "live", "type": "undeclared"}'
+    response.getStatusCode.return_value = 200
+    transport = Mock()
+    transport.get.return_value = response
+    transport.post.return_value = response
+    transport.put.return_value = response
+    transport.delete.return_value = response
+    transport.request.return_value = response
+    net_module.httpClient = Mock(return_value=transport)
+    tag_module.configure = Mock()
+    tag_module.write = Mock()
+    tag_quality = Mock()
+    tag_quality.isGood.return_value = True
+    tag_value = Mock(quality=tag_quality)
+    tag_module.readBlocking = Mock(return_value=[tag_value])
+    util_module.jsonDecode = json.loads
+    util_module.jsonEncode = json.dumps
+    system_module.net = net_module
+    system_module.tag = tag_module
+    system_module.util = util_module
+    monkeypatch.setitem(sys.modules, "system", system_module)
+    monkeypatch.setitem(sys.modules, "system.net", net_module)
+    monkeypatch.setitem(sys.modules, "system.tag", tag_module)
+    monkeypatch.setitem(sys.modules, "system.util", util_module)
+
+    movu_package = types.ModuleType("movu")
+    movu_package.__path__ = []
+    tests_package = types.ModuleType("movu.tests")
+    tests_package.__path__ = []
+    client_module = types.ModuleType("movu.movu_api_client")
+    test_module = types.ModuleType("movu.tests._test_movu_api_client")
+    runner_module = types.ModuleType("movu.tests.run_tests")
+    monkeypatch.setitem(sys.modules, "movu", movu_package)
+    monkeypatch.setitem(sys.modules, "movu.tests", tests_package)
+    monkeypatch.setitem(sys.modules, "movu.movu_api_client", client_module)
+    monkeypatch.setitem(sys.modules, "movu.tests._test_movu_api_client", test_module)
+    exec(compile(client_source, client_path, "exec"), client_module.__dict__)
+    exec(compile(test_source, test_path, "exec"), test_module.__dict__)
+    exec(compile(runner_source, runner_path, "exec"), runner_module.__dict__)
+
+    result = runner_module.main()
+    assert result.wasSuccessful()
+    assert result.testsRun == 2
+    assert not result.skipped
+    assert (
+        transport.get.call_count
+        + transport.post.call_count
+        + transport.put.call_count
+        + transport.delete.call_count
+        + transport.request.call_count
+    ) == 4
+    tag_module.readBlocking.assert_called()
+    assert all(
+        not str(call.args[0]).endswith("/type")
+        for call in tag_module.write.call_args_list
+    )
 
 
 def test_generate_jython_empty_paths_and_missing_template(tmp_path, monkeypatch):

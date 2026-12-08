@@ -1,72 +1,84 @@
 {
   "tags": [
     {
-      "name": "Owner",
-      "tagType": "UdtType",
+      "name": "_types_",
+      "tagType": "Folder",
       "tags": [
         {
-          "name": "id",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int8",
-          "value": 0,
-          "enabled": true
-        },
-        {
-          "name": "name",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
+          "name": "OpenApi",
+          "tagType": "Folder",
+          "tags": [
+            {
+              "name": "Owner",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "id",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int8",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "name",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ],
+              "documentation": "Pet owner"
+            },
+            {
+              "name": "Pet",
+              "tagType": "UdtType",
+              "tags": [
+                {
+                  "name": "id",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Int8",
+                  "value": 0,
+                  "enabled": true
+                },
+                {
+                  "name": "name",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                },
+                {
+                  "name": "active",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "Boolean",
+                  "value": true,
+                  "enabled": true
+                },
+                {
+                  "name": "owner",
+                  "tagType": "UdtInstance",
+                  "typeId": "OpenApi/Owner",
+                  "enabled": true
+                },
+                {
+                  "name": "tags",
+                  "tagType": "AtomicTag",
+                  "valueSource": "memory",
+                  "dataType": "String",
+                  "value": "",
+                  "enabled": true
+                }
+              ],
+              "documentation": "A pet"
+            }
+          ]
         }
-      ],
-      "documentation": "Pet owner"
-    },
-    {
-      "name": "Pet",
-      "tagType": "UdtType",
-      "tags": [
-        {
-          "name": "id",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Int8",
-          "value": 0,
-          "enabled": true
-        },
-        {
-          "name": "name",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        },
-        {
-          "name": "active",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "Boolean",
-          "value": true,
-          "enabled": true
-        },
-        {
-          "name": "owner",
-          "tagType": "UdtInstance",
-          "typeId": "Owner",
-          "enabled": true
-        },
-        {
-          "name": "tags",
-          "tagType": "AtomicTag",
-          "valueSource": "memory",
-          "dataType": "String",
-          "value": "",
-          "enabled": true
-        }
-      ],
-      "documentation": "A pet"
+      ]
     }
   ]
 }

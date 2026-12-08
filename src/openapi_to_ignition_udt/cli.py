@@ -4,7 +4,7 @@ import argparse
 import sys
 
 from .errors import ConversionError
-from .jython_gen import generate_jython_file
+from .jython_gen import generate_jython_project_file
 from .udt_gen import convert_openapi_file
 
 
@@ -32,6 +32,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Convert only this components.schemas name; repeat to include several",
     )
     parser.add_argument(
+        "--udt-folder",
+        default="OpenApi",
+        help="Folder containing generated UDT definitions (default: OpenApi)",
+    )
+    parser.add_argument(
         "--indent",
         type=int,
         default=2,
@@ -39,7 +44,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--jython-output",
-        help="Generate an Ignition Jython script module as code.py",
+        help="Generate a zipped Ignition project containing the Jython client and tests",
+    )
+    parser.add_argument(
+        "--project-name",
+        default="OpenApi",
+        help="Ignition project title (default: OpenApi)",
+    )
+    parser.add_argument(
+        "--project-namespace",
+        help="Script library namespace (default: normalized project name)",
     )
     parser.add_argument(
         "--jython-class",
@@ -55,6 +69,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--tag-root",
         default="OpenApi",
         help="Default root folder for populated UDT instances",
+    )
+    parser.add_argument(
+        "--api-base-url",
+        default="http://localhost",
+        help="Base URL used by generated live API tests (default: http://localhost)",
     )
     return parser
 
@@ -73,15 +92,21 @@ def _main(argv: list[str] | None, parser: argparse.ArgumentParser) -> int:
             prefix=args.prefix,
             include_schemas=args.schemas,
             indent=args.indent,
+            folder=args.udt_folder,
         )
         if args.jython_output:
-            jython_output = generate_jython_file(
+            jython_output = generate_jython_project_file(
                 args.input,
                 args.jython_output,
+                project_name=args.project_name,
+                namespace=args.project_namespace,
                 class_name=args.jython_class,
                 tag_provider=args.tag_provider,
                 tag_root=args.tag_root,
+                base_url=args.api_base_url,
                 prefix=args.prefix,
+                folder=args.udt_folder,
+                include_schemas=args.schemas,
             )
             print(f"Wrote {jython_output}")
     except ConversionError as exc:

@@ -56,19 +56,28 @@ class ${class_name}:
 		except Exception:
 			return False
 
-	def _populate_object(self, base_path, value):
+	def _populate_object(self, base_path, value, tag_members=None):
 		if isinstance(value, dict):
 			for key in value:
+				if tag_members is not None and key not in tag_members:
+					continue
 				child_path = base_path + "/" + str(key)
 				child_value = value[key]
-				if isinstance(child_value, dict):
-					self._populate_object(child_path, child_value)
+				child_members = (
+					tag_members.get(key)
+					if isinstance(tag_members, dict)
+					else None
+				)
+				if isinstance(child_value, dict) and isinstance(child_members, dict):
+					self._populate_object(child_path, child_value, child_members)
+				elif isinstance(child_value, dict):
+					system.tag.write(child_path, system.util.jsonEncode(child_value))
 				elif isinstance(child_value, list):
 					system.tag.write(child_path, system.util.jsonEncode(child_value))
 				else:
 					system.tag.write(child_path, child_value)
 
-	def _populate_response(self, response, udt_type, tag_name, tag_path=None, item_udt_type=None):
+	def _populate_response(self, response, udt_type, tag_name, tag_path=None, item_udt_type=None, tag_members=None):
 		if not self._is_success(response):
 			return False
 		payload = self._decode_response(response)
@@ -86,7 +95,7 @@ class ${class_name}:
 				for index in range(len(payload)):
 					item_path = instance_path + "/" + str(index)
 					self._ensure_instance(item_path, item_udt_type)
-					self._populate_object(item_path, payload[index])
+					self._populate_object(item_path, payload[index], tag_members)
 			else:
 				tag = {
 					"name": self._member_name(instance_path),
@@ -101,7 +110,7 @@ class ${class_name}:
 		if isinstance(payload, dict):
 			if udt_type:
 				self._ensure_instance(instance_path, udt_type)
-			self._populate_object(instance_path, payload)
+			self._populate_object(instance_path, payload, tag_members)
 			return True
 		tag = {
 			"name": self._member_name(instance_path),
@@ -114,7 +123,7 @@ class ${class_name}:
 		system.tag.write(instance_path, system.util.jsonEncode(payload))
 		return True
 
-	def _request(self, method, path, body=None, udt_type=None, tag_name=None, tag_path=None, item_udt_type=None, query=None):
+	def _request(self, method, path, body=None, udt_type=None, tag_name=None, tag_path=None, item_udt_type=None, tag_members=None, query=None):
 		full_path = self._url(path)
 		if query:
 			full_path = full_path + "?" + urllib.urlencode(query)
@@ -130,7 +139,14 @@ class ${class_name}:
 		else:
 			response = self.client.request(method, full_path, data=system.util.jsonEncode(body), headers=self.headers)
 		if udt_type or item_udt_type:
-			self._populate_response(response, udt_type, tag_name, tag_path, item_udt_type)
+			self._populate_response(
+				response,
+				udt_type,
+				tag_name,
+				tag_path,
+				item_udt_type,
+				tag_members
+			)
 		return response
 
 ${operations}	pass
