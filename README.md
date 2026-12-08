@@ -110,6 +110,8 @@ poetry run python -m openapi_to_ignition_udt.cli openapi.json \
 The generated Jython client keeps HTTP response behavior and additionally populates imported UDT instances for successful JSON responses. Primitive fields write to matching UDT members, nested objects follow nested member paths, lists are JSON-encoded unless an item UDT is known, and every operation accepts an optional `tag_path` override.
 Response properties not declared by the operation's UDT schema are ignored during
 population, so additional API payload fields do not produce missing-tag writes.
+The generated client and smoke tests both default to `--api-base-url`; the
+client constructor can still override the URL at runtime.
 
 The Jython output is an Ignition project ZIP matching this structure:
 
@@ -118,6 +120,8 @@ project.json
 ignition_udts.json
 ignition/script-python/<namespace>/<client>/code.py
 ignition/script-python/<namespace>/<client>/resource.json
+ignition/script-python/<namespace>/http_udt_client/code.py
+ignition/script-python/<namespace>/http_udt_client/resource.json
 ignition/script-python/<namespace>/tests/_test_<client>/code.py
 ignition/script-python/<namespace>/tests/_test_<client>/resource.json
 ignition/script-python/<namespace>/tests/run_tests/code.py
@@ -135,7 +139,11 @@ included `ignition_udts.json` must be imported at the tag provider root first.
 Jython UDT `typeId` values use the same definition folder and prefix as the UDT
 JSON output. Pass the same `--udt-folder` and `--prefix` values to both generators.
 
-The client and operation source templates are in `src/openapi_to_ignition_udt/jython_gen/templates/`. They use Python `string.Template` placeholders; escape literal dollar signs as `$$`.
+The shared HTTP/UDT parent, client, and operation source templates are in
+`src/openapi_to_ignition_udt/jython_gen/templates/`. The generated client
+inherits from the `http_udt_client.HttpUDTClient` module included in the
+project ZIP. Templates use Python `string.Template` placeholders; escape
+literal dollar signs as `$$`.
 The generated client tests and `run_tests` entry point use
 `jython_test.py.tmpl` and `jython_test_runner.py.tmpl` in the same directory.
 

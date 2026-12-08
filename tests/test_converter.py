@@ -16,6 +16,7 @@ from openapi_to_ignition_udt import (
 from openapi_to_ignition_udt.cli import main
 from openapi_to_ignition_udt.jython_gen import (
     generate_jython as library_generate_jython,
+    generate_jython_parent as library_generate_jython_parent,
     generate_jython_project_file,
 )
 from openapi_to_ignition_udt.udt_gen import (
@@ -271,7 +272,9 @@ def test_generated_jython_populates_nested_udt_arrays():
 
     compile(source, "generated_code.py", "exec")
     assert "'__item_udt_type__': 'OpenApi/Check'" in source
-    assert 'child_members["__item_udt_type__"]' in source
+    parent = library_generate_jython_parent()
+    compile(parent, "generated_parent.py", "exec")
+    assert 'child_members["__item_udt_type__"]' in parent
 
 
 def test_cli_writes_output(tmp_path, openapi_document):
@@ -342,23 +345,34 @@ def test_generate_jython_populates_udt_instances():
         class_name="PetApiClient",
         tag_provider="default",
         tag_root="Pets",
+        base_url="http://api.example.test",
     )
 
     compile(source, "generated_code.py", "exec")
-    assert "import system.tag" in source
+    assert "from open_api.http_udt_client import HttpUDTClient" in source
+    assert "base_url='http://api.example.test'" in source
     assert "def get_pet(self, petId, tag_path=None):" in source
     assert "udt_type='OpenApi/Pet'" in source
-    assert "_ensure_instance(instance_path, udt_type)" in source
+    assert "class PetApiClient(HttpUDTClient):" in source
+    parent = library_generate_jython_parent()
+    assert "_ensure_instance(instance_path, udt_type)" in parent
 
 
 def test_generate_jython_uses_packaged_templates(tmp_path, monkeypatch):
     template_dir = tmp_path / "templates"
     template_dir.mkdir()
     packaged = files("openapi_to_ignition_udt.jython_gen").joinpath("templates")
-    for name in ("jython_client.py.tmpl", "jython_operation.py.tmpl"):
+    for name in (
+        "jython_http_udt_client.py.tmpl",
+        "jython_client.py.tmpl",
+        "jython_operation.py.tmpl",
+    ):
         contents = packaged.joinpath(name).read_text(encoding="utf-8")
         (template_dir / name).write_text(
-            contents.replace("import urllib", "import urllib\n# custom client"),
+            contents.replace(
+                "from ${namespace}",
+                "# custom client\nfrom ${namespace}",
+            ),
             encoding="utf-8",
         )
     operation = template_dir / "jython_operation.py.tmpl"
@@ -380,12 +394,14 @@ def test_generate_jython_uses_packaged_templates(tmp_path, monkeypatch):
         class_name="Pet-Client",
         tag_provider="provider'$value",
         tag_root="root/$value",
+        namespace="petstore",
     )
 
     compile(source, "generated_code.py", "exec")
     assert "# custom client" in source
     assert "# custom operation" in source
-    assert "class PetClient:" in source
+    assert "from petstore.http_udt_client import HttpUDTClient" in source
+    assert "class PetClient(HttpUDTClient):" in source
     assert 'tag_provider="provider\'$value"' in source
     assert "tag_root='root/$value'" in source
     assert "path.replace('{id}', str(id))" in source
@@ -468,10 +484,24 @@ def test_generated_project_runs_every_http_operation(tmp_path, monkeypatch):
             "ignition/script-python/movu/tests/_test_movu_api_client/code.py"
         )
         runner_path = "ignition/script-python/movu/tests/run_tests/code.py"
-        assert {client_path, test_path, runner_path} <= names
+        parent_path = (
+            "ignition/script-python/movu/http_udt_client/code.py"
+        )
+        assert {
+            client_path,
+            test_path,
+            runner_path,
+            parent_path,
+            "ignition/script-python/movu/http_udt_client/resource.json",
+        } <= names
         client_source = archive.read(client_path).decode("utf-8")
+        parent_source = archive.read(parent_path).decode("utf-8")
         test_source = archive.read(test_path).decode("utf-8")
         runner_source = archive.read(runner_path).decode("utf-8")
+        assert "from movu.http_udt_client import HttpUDTClient" in client_source
+        assert "class MovuApiClient(HttpUDTClient):" in client_source
+        assert "base_url='http://api.example.test'" in client_source
+        assert "class HttpUDTClient(object):" in parent_source
         assert "RecordingHttpClient" not in test_source
         assert "base_url='http://api.example.test'" in test_source
         assert "def test_api_smoke(self):" in test_source
@@ -516,12 +546,15 @@ def test_generated_project_runs_every_http_operation(tmp_path, monkeypatch):
     tests_package = types.ModuleType("movu.tests")
     tests_package.__path__ = []
     client_module = types.ModuleType("movu.movu_api_client")
+    parent_module = types.ModuleType("movu.http_udt_client")
     test_module = types.ModuleType("movu.tests._test_movu_api_client")
     runner_module = types.ModuleType("movu.tests.run_tests")
     monkeypatch.setitem(sys.modules, "movu", movu_package)
     monkeypatch.setitem(sys.modules, "movu.tests", tests_package)
     monkeypatch.setitem(sys.modules, "movu.movu_api_client", client_module)
+    monkeypatch.setitem(sys.modules, "movu.http_udt_client", parent_module)
     monkeypatch.setitem(sys.modules, "movu.tests._test_movu_api_client", test_module)
+    exec(compile(parent_source, parent_path, "exec"), parent_module.__dict__)
     exec(compile(client_source, client_path, "exec"), client_module.__dict__)
     exec(compile(test_source, test_path, "exec"), test_module.__dict__)
     exec(compile(runner_source, runner_path, "exec"), runner_module.__dict__)

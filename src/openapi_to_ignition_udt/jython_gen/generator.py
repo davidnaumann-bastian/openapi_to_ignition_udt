@@ -178,7 +178,9 @@ def _merge_parameters(
     return result
 
 
-def _load_templates(template_root: Any = None) -> tuple[Template, Template]:
+def _load_templates(
+    template_root: Any = None,
+) -> tuple[Template, Template, Template]:
     candidates = (
         [template_root]
         if template_root is not None
@@ -189,6 +191,11 @@ def _load_templates(template_root: Any = None) -> tuple[Template, Template]:
     for root in candidates:
         try:
             return (
+                Template(
+                    root.joinpath("jython_http_udt_client.py.tmpl").read_text(
+                        encoding="utf-8"
+                    )
+                ),
                 Template(
                     root.joinpath("jython_client.py.tmpl").read_text(
                         encoding="utf-8"
@@ -437,6 +444,8 @@ def _generate_jython(
     class_name: str = "OpenApiClient",
     tag_provider: str = "default",
     tag_root: str = "OpenApi",
+    base_url: str = "http://localhost",
+    namespace: str = "open_api",
     prefix: str = "",
     folder: str = "OpenApi",
     template_root: Any = None,
@@ -451,7 +460,7 @@ def _generate_jython(
         raise ConversionError("OpenAPI document has no paths object")
 
     folder = _normalize_folder(folder)
-    client_template, operation_template = _load_templates(template_root)
+    _, client_template, operation_template = _load_templates(template_root)
     operations: list[str] = []
     for spec in _operation_specs(paths):
         operation = spec["operation"]
@@ -508,9 +517,24 @@ def _generate_jython(
 
     return client_template.substitute(
         class_name=class_name,
+        namespace=_snake_case(namespace),
+        base_url=repr(base_url),
         tag_provider=repr(tag_provider),
         tag_root=repr(tag_root),
         operations="".join(operations),
+    )
+
+
+def generate_jython_parent(
+    *,
+    tag_provider: str = "default",
+    tag_root: str = "OpenApi",
+    template_root: Any = None,
+) -> str:
+    parent_template, _, _ = _load_templates(template_root)
+    return parent_template.substitute(
+        tag_provider=repr(tag_provider),
+        tag_root=repr(tag_root),
     )
 
 
@@ -627,6 +651,8 @@ def generate_jython(
     class_name: str = "OpenApiClient",
     tag_provider: str = "default",
     tag_root: str = "OpenApi",
+    base_url: str = "http://localhost",
+    namespace: str = "open_api",
     prefix: str = "",
     folder: str = "OpenApi",
 ) -> str:
@@ -635,6 +661,8 @@ def generate_jython(
         class_name=class_name,
         tag_provider=tag_provider,
         tag_root=tag_root,
+        base_url=base_url,
+        namespace=namespace,
         prefix=prefix,
         folder=folder,
     )

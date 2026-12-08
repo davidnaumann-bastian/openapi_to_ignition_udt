@@ -12,6 +12,7 @@ from .generator import (
     _class_name,
     _snake_case,
     generate_jython,
+    generate_jython_parent,
     generate_jython_test,
     generate_jython_test_runner,
 )
@@ -80,8 +81,14 @@ def generate_jython_project_file(
         class_name=class_name,
         tag_provider=tag_provider,
         tag_root=tag_root,
+        base_url=base_url,
+        namespace=namespace,
         prefix=prefix,
         folder=folder,
+    )
+    parent_code = generate_jython_parent(
+        tag_provider=tag_provider,
+        tag_root=tag_root,
     )
     test_code = generate_jython_test(
         document,
@@ -120,6 +127,12 @@ def generate_jython_project_file(
         f"ignition/script-python/{namespace}/{module_name}/code.py": client_code,
         f"ignition/script-python/{namespace}/{module_name}/resource.json": (
             _resource_json(client_code, timestamp)
+        ),
+        f"ignition/script-python/{namespace}/http_udt_client/code.py": (
+            parent_code
+        ),
+        f"ignition/script-python/{namespace}/http_udt_client/resource.json": (
+            _resource_json(parent_code, timestamp)
         ),
         f"ignition/script-python/{namespace}/tests/{test_module}/code.py": test_code,
         f"ignition/script-python/{namespace}/tests/{test_module}/resource.json": (

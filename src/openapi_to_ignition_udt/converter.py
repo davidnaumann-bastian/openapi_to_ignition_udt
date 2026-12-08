@@ -18,6 +18,8 @@ def generate_jython(
     class_name: str = "OpenApiClient",
     tag_provider: str = "default",
     tag_root: str = "OpenApi",
+    base_url: str = "http://localhost",
+    namespace: str = "open_api",
     prefix: str = "",
     folder: str = "OpenApi",
 ) -> str:
@@ -31,6 +33,8 @@ def generate_jython(
         class_name=class_name,
         tag_provider=tag_provider,
         tag_root=tag_root,
+        base_url=base_url,
+        namespace=namespace,
         prefix=prefix,
         folder=folder,
         template_root=legacy_template_root,
